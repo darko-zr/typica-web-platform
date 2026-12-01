@@ -1,0 +1,684 @@
+openapi: 3.0.3
+info:
+  title: Typica API (Core API)
+  version: 2.0.0
+  description: |
+    Backend de la cafetería Typica según el PRD y el TRD v2.0.
+
+    - Todas las respuestas son JSON en UTF-8. Los errores tienen la forma `{ "error": { "codigo", "mensaje", "detalles" } }`.
+    - Los precios son números en bolivianos con 2 decimales.
+    - Las rutas `/api/admin` exigen `Authorization: Bearer <access_token>`. El refresh token viaja en la cookie httpOnly `typica_refresh`.
+    - Las fechas `YYYY-MM-DD` y horas `HH:mm` son de la zona del negocio (America/La_Paz).
+servers:
+  - url: http://localhost:4000
+    description: Desarrollo
+tags:
+  - name: Público
+  - name: Autenticación
+  - name: Panel - Menú
+  - name: Panel - Pedidos
+  - name: Panel - Promociones y horarios
+  - name: Panel - Reportes
+  - name: Panel - IA
+  - name: Panel - Usuarios
+  - name: Super Admin
+    description: Portal /superadmin. Ver docs/SUPER_ADMIN.md
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            codigo: { type: string, example: PRODUCTO_NO_DISPONIBLE }
+            mensaje: { type: string }
+            detalles: {}
+    Producto:
+      type: object
+      properties:
+        id: { type: string }
+        nombre: { type: string, example: Cappuccino }
+        descripcion: { type: string }
+        categoria_id: { type: string }
+        precio: { type: number, example: 18 }
+        imagen: { type: string, nullable: true, description: public_id de Cloudinary. URL = https://res.cloudinary.com/<cloud>/image/upload/f_auto,q_auto,w_400/<public_id> }
+        disponible: { type: boolean }
+        de_temporada: { type: boolean }
+        destacado:
+          type: object
+          nullable: true
+          properties: { desde: { type: string, format: date-time }, hasta: { type: string, format: date-time }, orden: { type: integer } }
+        activo: { type: boolean }
+    Categoria:
+      type: object
+      properties:
+        id: { type: string }
+        nombre: { type: string }
+        slug: { type: string }
+        orden: { type: integer }
+        activa: { type: boolean }
+    Item:
+      type: object
+      required: [producto_id, cantidad]
+      properties:
+        producto_id: { type: string }
+        cantidad: { type: integer, minimum: 1, maximum: 10 }
+    PedidoPublico:
+      type: object
+      properties:
+        numero: { type: string, example: TYP-0012 }
+        estado: { type: string, enum: [pendiente, confirmado, listo, entregado, cancelado] }
+        items:
+          type: array
+          items:
+            type: object
+            properties: { producto_id: { type: string }, nombre: { type: string }, cantidad: { type: integer }, precio_unitario: { type: number } }
+        total: { type: number, example: 51 }
+        hora_recojo: { type: string, format: date-time }
+        mensaje_whatsapp: { type: string }
+        enlace_whatsapp: { type: string, example: 'https://wa.me/591XXXXXXXX?text=Hola%20Typica...' }
+    Sesion:
+      type: object
+      properties:
+        usuario:
+          type: object
+          properties: { id: { type: string }, nombre: { type: string }, email: { type: string }, rol: { type: string, enum: [admin, personal] }, debe_cambiar_clave: { type: boolean } }
+        access_token: { type: string }
+  responses:
+    Error400: { description: Datos inválidos, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Error401: { description: Sin sesión o sesión vencida, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Error403: { description: El rol no tiene permiso, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Error404: { description: No encontrado, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Error409: { description: Conflicto, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Error422: { description: Regla de negocio incumplida, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Error503: { description: Servicio no disponible (base de datos o IA), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+    numero: { name: numero, in: path, required: true, schema: { type: string, example: TYP-0001 } }
+    desde: { name: desde, in: query, schema: { type: string, format: date }, description: 'Por defecto: 29 días antes de "hasta"' }
+    hasta: { name: hasta, in: query, schema: { type: string, format: date }, description: 'Por defecto: hoy' }
+
+paths:
+  /health:
+    get:
+      tags: [Público]
+      summary: Estado de la API y de la conexión a MongoDB
+      responses:
+        '200': { description: OK }
+        '503': { description: Base de datos desconectada }
+
+  /api/menu:
+    get:
+      tags: [Público]
+      summary: Menú por categorías activas (RF-01)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  categorias:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/Categoria'
+                        - type: object
+                          properties: { productos: { type: array, items: { $ref: '#/components/schemas/Producto' } } }
+  /api/productos:
+    get:
+      tags: [Público]
+      summary: Búsqueda por texto en nombre y descripción, sin tildes (RF-03)
+      parameters: [{ name: q, in: query, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: '{ productos: Producto[] }' }
+  /api/productos/{id}:
+    get:
+      tags: [Público]
+      summary: Detalle de un producto
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Producto' } } } }
+        '404': { $ref: '#/components/responses/Error404' }
+  /api/productos/{id}/sugerencias:
+    get:
+      tags: [Público]
+      summary: Hasta 3 productos disponibles que suelen pedirse juntos (RF-05)
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { description: '{ productos: Producto[] } (lista vacía si la función está apagada)' }
+  /api/inicio:
+    get:
+      tags: [Público]
+      summary: Promoción vigente, destacados y estado Abierto / Cerrado (RF-10, RF-11)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              example:
+                promocion: { id: '...', titulo: Café + brownie, descripcion: Combo, imagen: null }
+                destacados: []
+                estado:
+                  abierto: true
+                  hora_local: '10:00'
+                  hoy: { fecha: '2026-12-01', abre: true, apertura: '08:00', cierre: '20:00', motivo: '' }
+                  ventana_recojo: { desde: '10:20', hasta: '19:30' }
+                  proxima_apertura: null
+  /api/horarios:
+    get:
+      tags: [Público]
+      summary: Horario semanal, excepciones próximas y estado actual
+      responses:
+        '200': { description: '{ semana: [{dia_semana, apertura, cierre}], excepciones: [...], estado }' }
+  /api/carrito/verificar:
+    post:
+      tags: [Público]
+      summary: Disponibilidad, precios vigentes, total y horario (RF-07)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties: { items: { type: array, items: { $ref: '#/components/schemas/Item' } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              example:
+                items: [{ producto_id: '...', existe: true, nombre: Cappuccino, disponible: true, cantidad: 2, precio: 18, subtotal: 36 }]
+                total: 36
+                todos_disponibles: true
+                horario: { abierto: true, ventana_recojo: { desde: '10:20', hasta: '19:30' }, proxima_apertura: null }
+        '400': { $ref: '#/components/responses/Error400' }
+  /api/pedidos:
+    post:
+      tags: [Público]
+      summary: Registra el pedido y devuelve el enlace de WhatsApp (RF-08, RF-09)
+      description: |
+        Requiere la cabecera `Idempotency-Key` (8 a 100 caracteres). El frontend la genera al abrir el formulario
+        y la reutiliza si reintenta. Los precios y el total los calcula el servidor; cualquier precio enviado se ignora.
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 100 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items, nombre, telefono, hora_recojo, consentimiento]
+              properties:
+                items: { type: array, items: { $ref: '#/components/schemas/Item' } }
+                nombre: { type: string, maxLength: 60 }
+                telefono: { type: string, example: '71234567', description: '8 dígitos; se guarda como 591XXXXXXXX' }
+                hora_recojo: { type: string, example: '10:30' }
+                consentimiento: { type: boolean, enum: [true] }
+                utm: { type: object, properties: { source: { type: string }, medium: { type: string }, campaign: { type: string } } }
+                ga_client_id: { type: string }
+      responses:
+        '201': { description: Pedido creado, content: { application/json: { schema: { $ref: '#/components/schemas/PedidoPublico' } } } }
+        '200': { description: La clave ya se usó; se devuelve el mismo pedido, content: { application/json: { schema: { $ref: '#/components/schemas/PedidoPublico' } } } }
+        '409': { description: 'PRODUCTO_NO_DISPONIBLE: detalles.productos = [{producto_id, nombre, motivo: agotado|no_existe}]', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { description: 'VALIDACION, IDEMPOTENCY_KEY_REQUERIDA, LOCAL_CERRADO, FUERA_DE_HORARIO, HORA_RECOJO_INVALIDA (detalles.ventana), CANTIDAD_EXCEDIDA', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /api/eventos:
+    post:
+      tags: [Público]
+      summary: Registra un evento de navegación (RF-21)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tipo]
+              properties:
+                tipo: { type: string, enum: [view_item_list, view_item, add_to_cart, begin_checkout] }
+                producto_id: { type: string }
+                sesion: { type: string }
+                datos: { type: object }
+                utm: { type: object }
+      responses:
+        '204': { description: Registrado }
+        '422': { $ref: '#/components/responses/Error422' }
+
+  /api/auth/login:
+    post:
+      tags: [Autenticación]
+      summary: Inicio de sesión (bloqueo de 15 minutos al tercer intento fallido, RN-05)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [email, clave], properties: { email: { type: string }, clave: { type: string } } } } }
+      responses:
+        '200': { description: 'Sesión iniciada. También fija la cookie typica_refresh', content: { application/json: { schema: { $ref: '#/components/schemas/Sesion' } } } }
+        '401': { description: 'CREDENCIALES_INVALIDAS con detalles.intentos_restantes', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '429': { description: 'ACCESO_BLOQUEADO con detalles.minutos_restantes', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /api/auth/refresh:
+    post:
+      tags: [Autenticación]
+      summary: Renueva el access token con la cookie (rotación)
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Sesion' } } } }
+        '401': { $ref: '#/components/responses/Error401' }
+  /api/auth/logout:
+    post:
+      tags: [Autenticación]
+      summary: Cierra la sesión actual
+      responses: { '204': { description: OK } }
+  /api/auth/yo:
+    get:
+      tags: [Autenticación]
+      security: [{ bearer: [] }]
+      summary: Perfil del usuario con sesión
+      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Error401' } }
+  /api/auth/clave:
+    patch:
+      tags: [Autenticación]
+      security: [{ bearer: [] }]
+      summary: Cambia la contraseña (obligatorio si debe_cambiar_clave = true)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [actual, nueva], properties: { actual: { type: string }, nueva: { type: string, minLength: 10 } } } } }
+      responses: { '200': { description: Nueva sesión, content: { application/json: { schema: { $ref: '#/components/schemas/Sesion' } } } }, '400': { $ref: '#/components/responses/Error400' } }
+
+  /api/admin/dashboard:
+    get:
+      tags: [Panel - Reportes]
+      security: [{ bearer: [] }]
+      summary: KPI del panel (RF-16). Rol admin
+      parameters: [{ name: periodo, in: query, schema: { type: string, enum: [hoy, semana, mes], default: semana } }]
+      responses: { '200': { description: OK }, '403': { $ref: '#/components/responses/Error403' } }
+
+  /api/admin/productos:
+    get:
+      tags: [Panel - Menú]
+      security: [{ bearer: [] }]
+      summary: Lista de productos. Roles admin y personal
+      parameters:
+        - { name: categoria, in: query, schema: { type: string } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: incluir_inactivos, in: query, schema: { type: boolean } }
+      responses: { '200': { description: '{ productos: Producto[] }' } }
+    post:
+      tags: [Panel - Menú]
+      security: [{ bearer: [] }]
+      summary: Crea un producto. Rol admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, categoria_id, precio]
+              properties:
+                nombre: { type: string }
+                descripcion: { type: string }
+                categoria_id: { type: string }
+                precio: { type: number, example: 18.5 }
+                disponible: { type: boolean }
+                de_temporada: { type: boolean }
+                destacado: { type: object, nullable: true, properties: { desde: { type: string, format: date }, hasta: { type: string, format: date }, orden: { type: integer } } }
+                activo: { type: boolean }
+      responses: { '201': { description: Creado }, '400': { $ref: '#/components/responses/Error400' }, '422': { $ref: '#/components/responses/Error422' } }
+  /api/admin/productos/{id}:
+    patch:
+      tags: [Panel - Menú]
+      security: [{ bearer: [] }]
+      summary: Edita un producto (campos parciales). Rol admin
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/Error404' } }
+  /api/admin/productos/{id}/disponibilidad:
+    patch:
+      tags: [Panel - Menú]
+      security: [{ bearer: [] }]
+      summary: Marca disponible o agotado (RF-02). Roles admin y personal
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [disponible], properties: { disponible: { type: boolean } } } } } }
+      responses: { '200': { description: OK } }
+  /api/admin/productos/{id}/imagen:
+    post:
+      tags: [Panel - Menú]
+      security: [{ bearer: [] }]
+      summary: Sube la foto a Cloudinary (JPG, PNG o WebP de hasta 2 MB). Rol admin
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { required: true, content: { multipart/form-data: { schema: { type: object, properties: { imagen: { type: string, format: binary } } } } } }
+      responses:
+        '200': { description: Producto con el nuevo public_id }
+        '413': { description: Supera 2 MB }
+        '415': { description: Tipo no admitido }
+        '503': { $ref: '#/components/responses/Error503' }
+  /api/admin/categorias:
+    get:
+      tags: [Panel - Menú]
+      security: [{ bearer: [] }]
+      summary: Categorías con conteo de productos. Roles admin y personal
+      responses: { '200': { description: '{ categorias: [...] }' } }
+    post:
+      tags: [Panel - Menú]
+      security: [{ bearer: [] }]
+      summary: Crea una categoría. Rol admin
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [nombre], properties: { nombre: { type: string }, orden: { type: integer }, activa: { type: boolean } } } } } }
+      responses: { '201': { description: Creada } }
+  /api/admin/categorias/{id}:
+    patch:
+      tags: [Panel - Menú]
+      security: [{ bearer: [] }]
+      summary: Edita una categoría. Rol admin
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { description: OK } }
+    delete:
+      tags: [Panel - Menú]
+      security: [{ bearer: [] }]
+      summary: Elimina una categoría vacía (RN-06). Rol admin
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '204': { description: Eliminada }, '409': { description: CATEGORIA_CON_PRODUCTOS } }
+
+  /api/admin/pedidos:
+    get:
+      tags: [Panel - Pedidos]
+      security: [{ bearer: [] }]
+      summary: Bandeja de pedidos (RF-14). Roles admin y personal. Consultar cada 20 s
+      parameters:
+        - { name: estado, in: query, schema: { type: string, example: 'pendiente,confirmado,listo' } }
+        - { $ref: '#/components/parameters/desde' }
+        - { $ref: '#/components/parameters/hasta' }
+        - { name: q, in: query, schema: { type: string }, description: Número de pedido exacto }
+        - { name: limite, in: query, schema: { type: integer, default: 50 } }
+      responses: { '200': { description: '{ pedidos: [...] } con cliente { nombre, telefono }' } }
+  /api/admin/pedidos/{numero}:
+    get:
+      tags: [Panel - Pedidos]
+      security: [{ bearer: [] }]
+      summary: Detalle de un pedido
+      parameters: [{ $ref: '#/components/parameters/numero' }]
+      responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/Error404' } }
+    patch:
+      tags: [Panel - Pedidos]
+      security: [{ bearer: [] }]
+      summary: 'Cambia el estado. pendiente→confirmado|cancelado; confirmado→listo|cancelado; listo→entregado|cancelado'
+      parameters: [{ $ref: '#/components/parameters/numero' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [estado], properties: { estado: { type: string, enum: [pendiente, confirmado, listo, entregado, cancelado] } } } } } }
+      responses: { '200': { description: OK }, '409': { description: TRANSICION_INVALIDA (detalles.permitidos) o ESTADO_CAMBIADO } }
+
+  /api/admin/promociones:
+    get:
+      tags: [Panel - Promociones y horarios]
+      security: [{ bearer: [] }]
+      summary: Lista de promociones. Rol admin
+      responses: { '200': { description: '{ promociones: [...] }' } }
+    post:
+      tags: [Panel - Promociones y horarios]
+      security: [{ bearer: [] }]
+      summary: Crea una promoción sin solapamiento de fechas (RN-08)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [titulo, descripcion, desde, hasta]
+              properties: { titulo: { type: string }, descripcion: { type: string }, producto_ids: { type: array, items: { type: string } }, desde: { type: string, format: date }, hasta: { type: string, format: date } }
+      responses: { '201': { description: Creada }, '409': { description: PROMOCION_SOLAPADA } }
+  /api/admin/promociones/{id}:
+    patch:
+      tags: [Panel - Promociones y horarios]
+      security: [{ bearer: [] }]
+      summary: Edita una promoción
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { description: OK } }
+    delete:
+      tags: [Panel - Promociones y horarios]
+      security: [{ bearer: [] }]
+      summary: Elimina una promoción
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '204': { description: OK } }
+  /api/admin/promociones/{id}/imagen:
+    post:
+      tags: [Panel - Promociones y horarios]
+      security: [{ bearer: [] }]
+      summary: Sube la imagen de la promoción (campo "imagen")
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { description: OK } }
+  /api/admin/horarios:
+    get:
+      tags: [Panel - Promociones y horarios]
+      security: [{ bearer: [] }]
+      summary: Horario semanal y excepciones
+      responses: { '200': { description: OK } }
+    put:
+      tags: [Panel - Promociones y horarios]
+      security: [{ bearer: [] }]
+      summary: Reemplaza el horario (7 días, 0 = domingo) y las excepciones
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              semana:
+                - { dia_semana: 0, apertura: null, cierre: null }
+                - { dia_semana: 1, apertura: '08:00', cierre: '20:00' }
+                - { dia_semana: 2, apertura: '08:00', cierre: '20:00' }
+                - { dia_semana: 3, apertura: '08:00', cierre: '20:00' }
+                - { dia_semana: 4, apertura: '08:00', cierre: '20:00' }
+                - { dia_semana: 5, apertura: '08:00', cierre: '20:00' }
+                - { dia_semana: 6, apertura: '08:00', cierre: '20:00' }
+              excepciones: [{ fecha: '2026-12-25', cerrado: true, motivo: Navidad }]
+      responses: { '200': { description: OK }, '422': { $ref: '#/components/responses/Error422' } }
+
+  /api/admin/reportes/{tipo}:
+    get:
+      tags: [Panel - Reportes]
+      security: [{ bearer: [] }]
+      summary: Reportes (RF-17). Con formato=csv descarga el archivo (separador ";", BOM UTF-8)
+      parameters:
+        - { name: tipo, in: path, required: true, schema: { type: string, enum: [ventas, mas_vendidos, franjas, ticket_promedio, agotados, promocion] } }
+        - { $ref: '#/components/parameters/desde' }
+        - { $ref: '#/components/parameters/hasta' }
+        - { name: agrupar, in: query, schema: { type: string, enum: [dia, semana, mes] } }
+        - { name: origen, in: query, schema: { type: string, enum: [web, caja, todos] } }
+        - { name: categoria, in: query, schema: { type: string } }
+        - { name: producto, in: query, schema: { type: string } }
+        - { name: promocion_id, in: query, schema: { type: string }, description: Obligatorio para tipo=promocion }
+        - { name: limite, in: query, schema: { type: integer } }
+        - { name: formato, in: query, schema: { type: string, enum: [json, csv], default: json } }
+      responses: { '200': { description: OK } }
+  /api/admin/importar/ventas:
+    post:
+      tags: [Panel - Reportes]
+      security: [{ bearer: [] }]
+      summary: Importa el CSV de caja (RF-18). Columnas fecha, franja u hora, producto, cantidad y monto opcional
+      requestBody: { required: true, content: { multipart/form-data: { schema: { type: object, properties: { archivo: { type: string, format: binary } } } } } }
+      responses:
+        '200': { description: '{ insertadas, fechas, desde, hasta, errores: [{fila, error}] }' }
+        '422': { description: Ninguna fila válida o CSV con columnas faltantes }
+
+  /api/admin/predicciones:
+    get:
+      tags: [Panel - IA]
+      security: [{ bearer: [] }]
+      summary: Última predicción con origen (Modelo o Referencia) y métricas (RF-19)
+      parameters:
+        - { name: producto, in: query, schema: { type: string } }
+        - { name: categoria, in: query, schema: { type: string } }
+        - { name: fecha, in: query, schema: { type: string, format: date } }
+        - { name: franja, in: query, schema: { type: string, enum: [manana, mediodia, tarde] } }
+      responses: { '200': { description: OK } }
+  /api/admin/predicciones/entrenar:
+    post:
+      tags: [Panel - IA]
+      security: [{ bearer: [] }]
+      summary: Lanza un entrenamiento en el servicio de IA
+      responses: { '202': { description: En proceso }, '503': { $ref: '#/components/responses/Error503' } }
+  /api/admin/recomendaciones/recalcular:
+    post:
+      tags: [Panel - IA]
+      security: [{ bearer: [] }]
+      summary: Recalcula las sugerencias "Va bien con" (RF-05)
+      responses: { '200': { description: '{ actualizadas, pedidos_analizados, origen: ia|local }' } }
+  /api/admin/asistente:
+    post:
+      tags: [Panel - IA]
+      security: [{ bearer: [] }]
+      summary: Chat IA con catálogo cerrado de 10 consultas (RF-20)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [mensaje], properties: { mensaje: { type: string, maxLength: 500 } } } } } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              example: { texto: Esta semana se vendieron Bs 1.250,00., consulta: ventas_periodo, parametros: { desde: '2026-11-30', hasta: '2026-12-01' }, periodo: 2026-11-30 a 2026-12-01, datos: {}, enlace_reporte: '/admin/reportes?tipo=ventas' }
+        '503': { $ref: '#/components/responses/Error503' }
+
+  /api/admin/usuarios:
+    get:
+      tags: [Panel - Usuarios]
+      security: [{ bearer: [] }]
+      summary: Usuarios del panel. Rol admin
+      responses: { '200': { description: OK } }
+    post:
+      tags: [Panel - Usuarios]
+      security: [{ bearer: [] }]
+      summary: Crea una cuenta (deberá cambiar la contraseña al entrar)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [nombre, email, rol, clave_temporal], properties: { nombre: { type: string }, email: { type: string }, rol: { type: string, enum: [admin, personal] }, clave_temporal: { type: string, minLength: 10 } } } } } }
+      responses: { '201': { description: Creado }, '409': { description: EMAIL_EN_USO } }
+  /api/admin/usuarios/{id}:
+    patch:
+      tags: [Panel - Usuarios]
+      security: [{ bearer: [] }]
+      summary: Edita nombre, rol o activo
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { description: OK } }
+
+  # ===================================================================== SUPER ADMIN
+  /api/super/auth/login:
+    post:
+      tags: [Super Admin]
+      summary: 'Paso 1: correo y contraseña. Devuelve paso "enrolar" (QR) o "2fa"'
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email, clave], properties: { email: { type: string }, clave: { type: string } } } } } }
+      responses:
+        '200': { description: '{ paso: "2fa", token_temporal } o { paso: "enrolar", token_temporal, qr (data URL), secreto, otpauth_url }' }
+        '401': { description: CREDENCIALES_INVALIDAS (detalles.intentos_restantes) }
+        '429': { description: ACCESO_BLOQUEADO (30 minutos) }
+  /api/super/auth/2fa/activar:
+    post:
+      tags: [Super Admin]
+      summary: Primer acceso. Confirma el primer código y activa 2FA
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [token_temporal, codigo], properties: { token_temporal: { type: string }, codigo: { type: string, example: '123456' } } } } } }
+      responses: { '200': { description: 'Sesión + codigos_recuperacion (10, se muestran una sola vez). Cookie typica_super_refresh' } }
+  /api/super/auth/2fa:
+    post:
+      tags: [Super Admin]
+      summary: 'Paso 2: código de la app o código de recuperación'
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [token_temporal], properties: { token_temporal: { type: string }, codigo: { type: string }, codigo_recuperacion: { type: string, example: 'AB12C-3D4E5' } } } } } }
+      responses: { '200': { description: Sesión iniciada }, '401': { description: CODIGO_INVALIDO o CODIGO_YA_USADO }, '429': { description: ACCESO_BLOQUEADO } }
+  /api/super/auth/refresh:
+    post: { tags: [Super Admin], summary: Renueva el access token (cookie, rotación, máximo 8 h), responses: { '200': { description: OK }, '401': { description: Sesión vencida } } }
+  /api/super/auth/logout:
+    post: { tags: [Super Admin], summary: Cierra la sesión, responses: { '204': { description: OK } } }
+  /api/super/auth/yo:
+    get: { tags: [Super Admin], security: [{ bearer: [] }], summary: Perfil, responses: { '200': { description: OK } } }
+  /api/super/auth/clave:
+    patch:
+      tags: [Super Admin]
+      security: [{ bearer: [] }]
+      summary: Cambia la contraseña (requiere X-Codigo-2FA). 12+ caracteres con mayúsculas, minúsculas y números
+      parameters: [{ name: X-Codigo-2FA, in: header, required: true, schema: { type: string } }]
+      responses: { '200': { description: Nueva sesión } }
+  /api/super/auth/2fa/codigos-recuperacion:
+    post:
+      tags: [Super Admin]
+      security: [{ bearer: [] }]
+      summary: Genera 10 códigos de recuperación nuevos (requiere X-Codigo-2FA)
+      parameters: [{ name: X-Codigo-2FA, in: header, required: true, schema: { type: string } }]
+      responses: { '200': { description: '{ codigos_recuperacion }' } }
+  /api/super/resumen:
+    get: { tags: [Super Admin], security: [{ bearer: [] }], summary: Estado del sistema y resumen de seguridad, responses: { '200': { description: '{ sistema, seguridad }' } } }
+  /api/super/sistema:
+    get: { tags: [Super Admin], security: [{ bearer: [] }], summary: 'Base de datos, servicio de IA, integraciones, funciones y conteos', responses: { '200': { description: OK } } }
+  /api/super/seguridad:
+    get: { tags: [Super Admin], security: [{ bearer: [] }], summary: 'Accesos fallidos 24 h, cuentas bloqueadas, sesiones activas, accesos y acciones recientes', responses: { '200': { description: OK } } }
+  /api/super/seguridad/cerrar-sesiones:
+    post:
+      tags: [Super Admin]
+      security: [{ bearer: [] }]
+      summary: Emergencia. Cierra las sesiones de todos los usuarios excepto la propia (requiere X-Codigo-2FA)
+      parameters: [{ name: X-Codigo-2FA, in: header, required: true, schema: { type: string } }]
+      responses: { '200': { description: '{ usuarios_afectados }' } }
+  /api/super/usuarios:
+    get:
+      tags: [Super Admin]
+      security: [{ bearer: [] }]
+      summary: Todos los usuarios (las cuentas superadmin aparecen con editable=false)
+      parameters: [{ name: rol, in: query, schema: { type: string, enum: [superadmin, admin, personal] } }, { name: q, in: query, schema: { type: string } }]
+      responses: { '200': { description: OK } }
+    post:
+      tags: [Super Admin]
+      security: [{ bearer: [] }]
+      summary: Crea un administrador o personal (requiere X-Codigo-2FA). Devuelve clave_temporal una sola vez
+      parameters: [{ name: X-Codigo-2FA, in: header, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [nombre, email, rol], properties: { nombre: { type: string }, email: { type: string }, rol: { type: string, enum: [admin, personal] } } } } } }
+      responses: { '201': { description: '{ usuario, clave_temporal }' } }
+  /api/super/usuarios/{id}:
+    patch:
+      tags: [Super Admin]
+      security: [{ bearer: [] }]
+      summary: Cambia nombre, rol o activo (requiere X-Codigo-2FA). Cuentas superadmin → 403 CUENTA_PROTEGIDA
+      parameters: [{ $ref: '#/components/parameters/id' }, { name: X-Codigo-2FA, in: header, required: true, schema: { type: string } }]
+      responses: { '200': { description: OK } }
+  /api/super/usuarios/{id}/desbloquear:
+    post: { tags: [Super Admin], security: [{ bearer: [] }], summary: Quita el bloqueo por intentos, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+  /api/super/usuarios/{id}/restablecer-clave:
+    post:
+      tags: [Super Admin]
+      security: [{ bearer: [] }]
+      summary: Genera una contraseña temporal y cierra sus sesiones (requiere X-Codigo-2FA)
+      parameters: [{ $ref: '#/components/parameters/id' }, { name: X-Codigo-2FA, in: header, required: true, schema: { type: string } }]
+      responses: { '200': { description: '{ usuario, clave_temporal }' } }
+  /api/super/usuarios/{id}/cerrar-sesiones:
+    post: { tags: [Super Admin], security: [{ bearer: [] }], summary: Cierra todas las sesiones del usuario, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+  /api/super/configuracion:
+    get: { tags: [Super Admin], security: [{ bearer: [] }], summary: Configuración del sitio con valores efectivos, responses: { '200': { description: OK } } }
+    patch:
+      tags: [Super Admin]
+      security: [{ bearer: [] }]
+      summary: Actualiza la configuración (requiere X-Codigo-2FA)
+      parameters: [{ name: X-Codigo-2FA, in: header, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              pedidos_habilitados: false
+              mensaje_pedidos_pausados: Volvemos mañana a las 8:00
+              modo_mantenimiento: false
+              whatsapp_phone: '59171234567'
+              aviso: { activo: true, texto: Nuevo cold brew, tipo: info }
+              funciones: { prediccion: null, recomendaciones: true, asistente: false }
+      responses: { '200': { description: Configuración actualizada } }
+  /api/super/auditoria:
+    get:
+      tags: [Super Admin]
+      security: [{ bearer: [] }]
+      summary: Registro de auditoría con filtros. formato=csv para exportar
+      parameters:
+        - { $ref: '#/components/parameters/desde' }
+        - { $ref: '#/components/parameters/hasta' }
+        - { name: actor, in: query, schema: { type: string } }
+        - { name: accion, in: query, schema: { type: string }, description: Prefijo, por ejemplo "super." o "panel.login" }
+        - { name: resultado, in: query, schema: { type: string, enum: [ok, fallo] } }
+        - { name: pagina, in: query, schema: { type: integer } }
+        - { name: limite, in: query, schema: { type: integer } }
+        - { name: formato, in: query, schema: { type: string, enum: [json, csv] } }
+      responses: { '200': { description: OK } }
+  /api/super/auditoria/verificar:
+    get: { tags: [Super Admin], security: [{ bearer: [] }], summary: 'Verifica la cadena de hashes: { ok, total, error: { seq, motivo } }', responses: { '200': { description: OK } } }

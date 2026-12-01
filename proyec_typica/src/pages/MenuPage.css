@@ -1,0 +1,16 @@
+/* Categorías (reciben el foco tras un reintento; sin contorno propio) */
+.menu-page__categories:focus {
+  outline: none;
+}
+
+.menu-page__categories {
+  display: grid;
+  gap: var(--space-6);
+  padding-block: var(--space-8) var(--space-12);
+}
+
+@media (min-width: 1024px) {
+  .menu-page__categories {
+    padding-block: var(--space-12) var(--space-16);
+  }
+}

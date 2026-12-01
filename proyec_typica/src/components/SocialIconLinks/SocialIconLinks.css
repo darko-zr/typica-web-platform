@@ -1,0 +1,41 @@
+/* El color de los iconos se hereda (currentColor) del bloque que los contiene. */
+.social-icon-links {
+  --social-icon-size: 1.5rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.social-icon-links li {
+  display: flex;
+}
+
+/* Área táctil de 44 px aunque el icono sea más pequeño */
+.social-icon-links__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: inherit;
+}
+
+.social-icon-links__item--link {
+  transition: opacity 0.15s ease;
+}
+
+.social-icon-links__item--link:hover {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.social-icon-links__icon {
+  width: var(--social-icon-size);
+  height: var(--social-icon-size);
+}

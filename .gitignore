@@ -1,0 +1,38 @@
+# Dependencias
+node_modules/
+
+# Compilaciones
+dist/
+dist-ssr/
+build/
+coverage/
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python y Machine Learning
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Registros
+logs/
+*.log
+
+# Archivos locales y respaldos
+*.local
+*.bundle
+
+# Editores
+.vscode/
+.idea/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

@@ -1,0 +1,73 @@
+.cart-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-texto);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  color: var(--color-cafe);
+  border: 2px solid var(--color-cafe);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.cart-link:hover {
+  color: var(--color-crema);
+  background-color: var(--color-cafe);
+}
+
+.cart-link__icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+/* Contador de unidades sobre el icono */
+.cart-link__icon-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.cart-link__count {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.625rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  letter-spacing: 0;
+  text-align: center;
+  color: var(--color-crema);
+  background-color: var(--color-rojo);
+  border: 2px solid var(--color-crema);
+  border-radius: var(--radius-pill);
+  box-sizing: content-box;
+}
+
+/* Con texto («Carrito»): el contador va a continuación, sin tapar el icono */
+.cart-link__count--inline {
+  position: static;
+  border-color: var(--color-rojo);
+}
+
+.cart-link--compact {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.cart-link--compact .cart-link__icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}

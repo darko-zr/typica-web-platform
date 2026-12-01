@@ -1,0 +1,66 @@
+/*
+ * "Nuestro menú": a diferencia de "Nuestra historia" (mascota y texto), muestra
+ * tres categorías con foto en fila. Mismo eje centrado que el resto del inicio.
+ */
+.menu-intro {
+  padding-block: var(--section-space);
+  background-color: var(--color-superficie);
+}
+
+.menu-intro__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.menu-intro__title {
+  margin-bottom: var(--space-4);
+}
+
+.menu-intro__text {
+  max-width: 32rem;
+  margin-bottom: var(--space-8);
+  font-size: var(--text-lead);
+  color: var(--color-texto-suave);
+}
+
+/* Categorías: en móvil, la primera a lo ancho (formato apaisado) y las otras dos
+   debajo, en dos columnas; tres en fila desde 600 px. Una columna bajo 340 px. */
+.menu-intro__categories {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0 0 var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 340px) and (max-width: 599px) {
+  .menu-intro__categories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .menu-intro__categories > li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .menu-intro__categories > li:first-child .category-card {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (min-width: 600px) {
+  .menu-intro__categories {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+@media (min-width: 1024px) {
+  .menu-intro__categories {
+    gap: var(--space-6);
+    margin-bottom: var(--space-12);
+  }
+}

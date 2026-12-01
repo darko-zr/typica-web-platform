@@ -1,0 +1,47 @@
+{
+  "name": "typica-backend",
+  "version": "2.0.0",
+  "description": "Core API de Typica (cafetería): menú, pedidos por WhatsApp, panel de administración y puente al servicio de IA",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "crear-admin": "node src/scripts/crear-usuario.js",
+    "restablecer-clave": "node src/scripts/restablecer-clave.js",
+    "seed:demo": "node src/scripts/seed-demo.js",
+    "crear-superadmin": "node src/scripts/crear-superadmin.js",
+    "restablecer-2fa": "node src/scripts/restablecer-2fa.js"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.11.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "csv-parse": "^7.0.3",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.1",
+    "multer": "^2.5.0",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "qrcode": "^1.5.4",
+    "swagger-ui-express": "^5.0.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.4.0",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.1"
+  }
+}

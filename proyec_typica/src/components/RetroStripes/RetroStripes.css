@@ -1,0 +1,46 @@
+.retro-stripes {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.retro-stripes--horizontal {
+  flex-direction: column;
+  width: 100%;
+}
+
+.retro-stripes--horizontal .retro-stripes__band {
+  height: var(--stripe-size);
+}
+
+.retro-stripes--vertical {
+  flex-direction: row;
+  align-self: stretch;
+}
+
+.retro-stripes--vertical .retro-stripes__band {
+  width: var(--stripe-size-vertical);
+}
+
+/* Variante gruesa para separadores de sección */
+.retro-stripes--thick {
+  --stripe-size: 6px;
+  --stripe-size-vertical: 10px;
+}
+
+@media (min-width: 768px) {
+  .retro-stripes--thick {
+    --stripe-size: 8px;
+  }
+}
+
+.retro-stripes__band--amarillo {
+  background-color: var(--color-amarillo);
+}
+
+.retro-stripes__band--naranja {
+  background-color: var(--color-naranja);
+}
+
+.retro-stripes__band--rojo {
+  background-color: var(--color-rojo);
+}

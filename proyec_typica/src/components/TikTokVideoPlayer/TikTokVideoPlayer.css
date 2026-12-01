@@ -1,0 +1,62 @@
+.tiktok-video-player {
+  display: grid;
+  position: relative;
+  min-width: 0;
+  aspect-ratio: var(--tiktok-player-ratio, 1);
+  overflow: hidden;
+  background-color: var(--color-cafe);
+  border-radius: var(--radius-md);
+}
+
+.tiktok-video-player > img,
+.tiktok-video-player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.tiktok-video-player > img {
+  object-fit: cover;
+}
+
+.tiktok-video-player iframe[aria-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tiktok-video-player__loading,
+.tiktok-video-player__fallback {
+  display: grid;
+  position: absolute;
+  inset: 0;
+  place-content: center;
+  justify-items: center;
+  color: var(--color-crema);
+  background-color: color-mix(in srgb, var(--color-cafe) 79%, transparent);
+}
+
+.tiktok-video-player__loading::before {
+  width: 2rem;
+  aspect-ratio: 1;
+  border: 3px solid var(--color-crema);
+  border-right-color: var(--color-amarillo);
+  border-radius: 50%;
+  animation: tiktok-video-load 900ms linear infinite;
+  content: '';
+}
+
+.tiktok-video-player__fallback {
+  gap: var(--space-2);
+  padding: var(--space-3);
+  text-align: center;
+}
+
+.tiktok-video-player__fallback p {
+  margin: 0;
+}
+
+@keyframes tiktok-video-load {
+  to { transform: rotate(360deg); }
+}

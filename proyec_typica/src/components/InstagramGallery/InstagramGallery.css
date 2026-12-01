@@ -1,0 +1,76 @@
+.instagram-gallery {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--profile-padding);
+  container-type: inline-size;
+}
+
+.instagram-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.instagram-gallery__post,
+.instagram-gallery__placeholder {
+  display: block;
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.instagram-gallery__post {
+  background-color: color-mix(in srgb, var(--color-cafe) 12%, var(--color-crema));
+}
+
+.instagram-gallery__post img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 250ms ease;
+}
+
+.instagram-gallery__post-link {
+  display: grid;
+  height: 100%;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.instagram-gallery__post-link svg {
+  width: 1.25rem;
+  height: auto;
+}
+
+.instagram-gallery__post:hover img,
+.instagram-gallery__post:focus-visible img {
+  transform: scale(1.06);
+}
+
+.instagram-gallery__type {
+  position: absolute;
+  inset: var(--space-1) var(--space-1) auto auto;
+  width: 1.375rem;
+  height: 1.375rem;
+  padding: 0.18rem;
+  color: var(--color-crema);
+  background-color: var(--color-cafe);
+  border-radius: var(--radius-sm);
+}
+
+.instagram-gallery__placeholder {
+  background-color: color-mix(in srgb, var(--color-cafe) 7%, var(--color-crema));
+  border: 1px dashed color-mix(in srgb, var(--color-cafe) 27%, var(--color-crema));
+}
+
+.instagram-gallery__pending {
+  margin: 0;
+  font-size: 0.875rem;
+}

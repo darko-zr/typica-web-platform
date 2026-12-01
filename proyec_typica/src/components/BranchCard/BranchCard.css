@@ -1,0 +1,267 @@
+/*
+ * Tarjeta de sucursal: foto enmarcada como una postal (con un margen crema y
+ * esquinas redondeadas), nombre, datos con iconos y dos botones tipo píldora.
+ * Radio de la tarjeta: --radius-lg. El de la foto es concéntrico (radio de la
+ * tarjeta menos el margen), para que las dos curvas se vean paralelas.
+ */
+.branch-card {
+  --card-inset: var(--space-2);
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--color-blanco-calido);
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--sombra-tarjeta);
+  transition:
+    border-color var(--dur-in) var(--ease-out),
+    box-shadow var(--dur-in) var(--ease-out),
+    transform var(--dur-in) var(--ease-out);
+}
+
+.branch-card:focus-within {
+  border-color: color-mix(in srgb, var(--color-cafe) 45%, var(--color-crema));
+}
+
+/* Con mouse: la tarjeta sube 2 px y la foto se acerca apenas dentro de su marco */
+@media (hover: hover) and (pointer: fine) {
+  .branch-card:hover {
+    border-color: color-mix(in srgb, var(--color-cafe) 45%, var(--color-crema));
+    box-shadow: var(--sombra-tarjeta-hover);
+    transform: translateY(-2px);
+  }
+
+  .branch-card:hover .location-photo--image {
+    transform: scale(1.03);
+  }
+}
+
+/* ---------- Foto ---------- */
+.branch-card__media {
+  position: relative;
+  flex-shrink: 0;
+  aspect-ratio: 3 / 2;
+  margin: var(--card-inset) var(--card-inset) 0;
+  overflow: hidden;
+  background-color: var(--color-superficie);
+  border-radius: calc(var(--radius-lg) - var(--card-inset));
+}
+
+.branch-card__media .location-photo {
+  position: absolute;
+  inset: 0;
+}
+
+.branch-card__media .location-photo--image {
+  transition: transform var(--dur-image-in) var(--ease-out);
+}
+
+.branch-card__media .location-photo--placeholder {
+  padding-top: var(--space-8);
+  background-color: color-mix(in srgb, var(--color-cafe) 9%, var(--color-crema));
+  border: 0;
+}
+
+.branch-card__media .location-photo__icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.branch-card__media .location-photo__label {
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Etiqueta de la ciudad sobre la foto */
+.branch-card__location {
+  position: absolute;
+  max-width: calc(100% - 2 * var(--space-3));
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.branch-card__location {
+  inset: var(--space-3) auto auto var(--space-3);
+  color: var(--color-crema);
+  background-color: var(--color-rojo);
+  font-family: var(--font-titulos);
+  font-size: var(--text-label);
+  font-weight: 700;
+}
+
+/* ---------- Texto ---------- */
+.branch-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.branch-card__name,
+.branch-card__description,
+.branch-card__tags {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.branch-card__name {
+  font-size: var(--text-h3);
+  line-height: 1.15;
+}
+
+.branch-card__description {
+  font-size: var(--text-secondary);
+  color: var(--color-texto-suave);
+}
+
+.branch-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.branch-card__tag {
+  padding: 0.125rem var(--space-3);
+  font-size: var(--text-label);
+  font-weight: 600;
+  background-color: var(--color-crema);
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radius-pill);
+}
+
+.branch-card__tag--pending {
+  color: var(--color-cafe);
+  background-color: color-mix(in srgb, var(--color-amarillo) 35%, var(--color-crema));
+  border: 1px dashed var(--color-cafe);
+}
+
+/* Datos: cada uno con su icono en un círculo, separados por aire (sin líneas) */
+.branch-card__details {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) 0 0;
+  list-style: none;
+  border-top: 1px dashed var(--color-linea);
+}
+
+.branch-card__detail {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: var(--text-secondary);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.branch-card__icon {
+  flex: 0 0 auto;
+  box-sizing: content-box;
+  width: 1rem;
+  height: 1rem;
+  padding: 0.375rem;
+  margin-top: -0.25rem;
+  color: var(--color-rojo);
+  background-color: var(--color-superficie);
+  border-radius: var(--radius-pill);
+}
+
+.branch-card__hours {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.branch-card__hours strong {
+  font-weight: 700;
+}
+
+.branch-card__address {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* Desde tableta, la dirección reserva tres líneas: las tarjetas de una misma
+   cuadrícula mantienen la misma estructura aunque las direcciones difieran */
+@media (min-width: 768px) {
+  .branch-card__detail--address {
+    min-height: calc(3 * 1.45em);
+  }
+}
+
+.branch-card__note {
+  font-size: 0.8125rem;
+  font-style: italic;
+  color: var(--color-texto-suave);
+}
+
+.branch-card__phones {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.branch-card__phone {
+  justify-self: start;
+  font-weight: 600;
+}
+
+.branch-card__pending {
+  color: var(--color-texto-suave);
+}
+
+/* ---------- Botones ---------- */
+.branch-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+/* Cada botón pide su ancho natural: si los dos caben, comparten la fila; si no,
+   cada uno ocupa la suya. Solo si ni así cabe, el texto pasa a otra línea. */
+.branch-card__actions .button,
+.branch-card__actions .whatsapp-button {
+  flex: 1 1 max-content;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  overflow-wrap: anywhere;
+  text-transform: none;
+  letter-spacing: normal;
+  border-radius: var(--radius-pill);
+}
+
+.branch-card__actions small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* ---------- Única tarjeta del listado: foto a la izquierda en contenedores anchos ---------- */
+@container (min-width: 40rem) {
+  .branch-card--wide {
+    flex-direction: row;
+  }
+
+  .branch-card--wide .branch-card__media {
+    flex: 0 0 52%;
+    aspect-ratio: auto;
+    min-height: 19rem;
+    margin: var(--card-inset) 0 var(--card-inset) var(--card-inset);
+  }
+
+  .branch-card--wide .branch-card__body {
+    justify-content: center;
+    padding: var(--space-6);
+  }
+
+  .branch-card--wide .branch-card__actions {
+    margin-top: var(--space-2);
+  }
+}

@@ -1,0 +1,192 @@
+/*
+ * Cuadrícula informativa y fotográfica, a todo el ancho y sin separaciones.
+ *
+ * Móvil (2 columnas): los cuadros 1-4 en pares; la foto 5, Sucursales y la
+ * foto 8 ocupan las dos columnas, así se conserva el orden sin dejar huecos.
+ * Desde 768 px (4 columnas): celdas cuadradas y Sucursales de 2 × 1.
+ *
+ * Los tamaños de letra usan cqi (ancho de la cuadrícula) para crecer con las celdas.
+ */
+.info-grid {
+  --info-cell: 50cqi;
+
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background-color: var(--color-crema);
+}
+
+.info-grid__cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--info-cell) * 0.04);
+  min-width: 0;
+  margin: 0;
+  padding: calc(var(--info-cell) * 0.08);
+  /* Alto mínimo = ancho de una columna (cuadros); si un cuadro necesita más
+     alto, toda su fila crece por igual y las fotos se estiran con ella. */
+  min-height: var(--info-cell);
+  text-align: center;
+  /* Con texto muy ampliado, las palabras largas se parten en vez de desbordar */
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* Celdas de dos cuadros: el doble de ancho y la misma altura */
+.info-grid__cell--branches,
+.info-grid__cell--wide-mobile {
+  grid-column: span 2;
+}
+
+/* Fotos: llenan toda la celda, sin textos ni capas encima */
+.info-grid__cell--photo {
+  padding: 0;
+  overflow: hidden;
+}
+
+.info-grid__cell--empty {
+  background-color: var(--color-cafe);
+}
+
+.info-grid__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Bloques de información sobre colores sólidos de la marca */
+.info-grid__cell--hours {
+  color: var(--color-crema);
+  background-color: var(--color-rojo);
+}
+
+.info-grid__cell--social {
+  color: var(--color-cafe);
+  background-color: var(--color-amarillo);
+}
+
+.info-grid__cell--branches {
+  color: var(--color-crema);
+  background-color: var(--color-cafe);
+}
+
+.info-grid__title {
+  max-width: 100%;
+  margin: 0;
+  color: inherit;
+  font-size: max(1.25rem, calc(var(--info-cell) * 0.12));
+  line-height: 1.05;
+}
+
+.info-grid__cell--branches .info-grid__title {
+  color: var(--color-amarillo);
+}
+
+.info-grid__hours {
+  margin: 0;
+  font-size: max(0.875rem, calc(var(--info-cell) * 0.065));
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Días y horas en bloques: si no caben en una línea, se cortan entre ambos */
+.info-grid__chunk {
+  display: inline-block;
+}
+
+.info-grid__social {
+  --social-icon-size: max(1.5rem, calc(var(--info-cell) * 0.16));
+
+  gap: 0;
+}
+
+/* El naranja del foco global no contrasta sobre amarillo */
+.info-grid__social :focus-visible {
+  outline-color: var(--color-cafe);
+}
+
+/* Área táctil de al menos 44 px; los tres iconos siguen cabiendo en una
+   línea en celdas de 160 px (por encima del mínimo de 24 px). Con texto ampliado
+   pasan a otra línea y la celda crece en altura. */
+.info-grid__social .social-icon-links__item {
+  min-width: max(2.75rem, calc(var(--social-icon-size) + 0.75rem));
+  min-height: max(2.75rem, calc(var(--social-icon-size) + 0.75rem));
+}
+
+/* Sucursales: un renglón por país (país en amarillo, ciudades debajo), centrados */
+.info-grid__branches {
+  display: grid;
+  gap: calc(var(--info-cell) * 0.035);
+  margin: 0;
+  padding: 0;
+  font-size: max(0.875rem, calc(var(--info-cell) * 0.07));
+  line-height: 1.3;
+  list-style: none;
+}
+
+.info-grid__country {
+  display: grid;
+}
+
+.info-grid__country-name {
+  font-size: 0.8em;
+  font-weight: 600;
+  color: var(--color-amarillo);
+}
+
+.info-grid__cities {
+  font-weight: 700;
+}
+
+.info-grid__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2.75rem;
+  font-size: max(0.875rem, calc(var(--info-cell) * 0.06));
+  font-weight: 700;
+  color: var(--color-crema);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+.info-grid__link:hover {
+  color: var(--color-amarillo);
+}
+
+.info-grid__link-icon {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  transition: transform var(--dur-out) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .info-grid__link:hover .info-grid__link-icon {
+    transform: translateX(3px);
+    transition-duration: var(--dur-in);
+  }
+}
+
+/* «Nuestras redes» en una sola línea: algo más pequeño que los otros títulos */
+.info-grid__cell--social .info-grid__title {
+  font-size: max(1.125rem, calc(var(--info-cell) * 0.095));
+}
+
+@media (min-width: 768px) {
+  .info-grid {
+    --info-cell: 25cqi;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .info-grid__cell--wide-mobile {
+    grid-column: auto;
+  }
+}

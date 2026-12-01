@@ -1,0 +1,23 @@
+.timeline {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Guía tenue de fondo (el recorrido completo); los tramos rojos la cubren */
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 1.4rem;
+  bottom: 0;
+  left: calc(2.5rem / 2 - 1.5px);
+  width: 3px;
+  background-color: var(--color-linea);
+}
+
+@media (min-width: 768px) {
+  .timeline::before {
+    left: calc(3rem / 2 - 1.5px);
+  }
+}

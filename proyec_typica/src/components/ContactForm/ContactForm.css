@@ -1,0 +1,110 @@
+/* Panel suave para separar el formulario sin recurrir a sombras ni tarjetas */
+.contact-form {
+  min-width: 0;
+  padding: var(--space-6) var(--space-4);
+  background-color: color-mix(in srgb, var(--color-amarillo) 16%, var(--color-crema));
+  border-top: 6px solid var(--color-cafe);
+  border-radius: var(--radius-sm);
+}
+
+@media (min-width: 768px) {
+  .contact-form {
+    padding: var(--space-8);
+  }
+}
+
+.contact-form__title {
+  margin-bottom: var(--space-6);
+}
+
+.contact-form__form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Dos campos por fila solo si cada uno tiene al menos 14 rem de ancho */
+.contact-form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4);
+}
+
+.contact-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.contact-form__label {
+  font-size: var(--text-label);
+  font-weight: 700;
+}
+
+.contact-form__optional {
+  font-weight: 400;
+}
+
+/* 1rem de texto evita que iOS amplíe la página al enfocar el campo */
+.contact-form__control {
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--space-3);
+  font-size: 1rem;
+  color: var(--color-cafe);
+  background-color: var(--color-crema);
+  border: 2px solid var(--color-cafe);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease;
+}
+
+.contact-form__control:hover {
+  border-color: var(--color-rojo);
+}
+
+.contact-form__control:focus-visible {
+  border-color: var(--color-naranja);
+  outline-offset: 0;
+}
+
+.contact-form__control--textarea {
+  min-height: 9rem;
+  resize: vertical;
+}
+
+/* Selector con flecha propia */
+.contact-form__select {
+  position: relative;
+}
+
+.contact-form__select .contact-form__control {
+  padding-right: var(--space-12);
+  appearance: none;
+  cursor: pointer;
+}
+
+.contact-form__select-icon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-cafe);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.contact-form__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+@media (min-width: 480px) {
+  .contact-form__footer {
+    align-items: flex-start;
+  }
+}
+

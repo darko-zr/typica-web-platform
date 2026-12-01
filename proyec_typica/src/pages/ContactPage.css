@@ -1,0 +1,24 @@
+/* Móvil: información y formulario apilados. Escritorio: uno al lado del otro */
+.contact-page__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+
+@media (min-width: 1024px) {
+  .contact-page__main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: start;
+    gap: var(--space-12);
+  }
+}
+
+@media (min-width: 1200px) {
+  .contact-page__main {
+    gap: var(--space-16);
+  }
+}
+
+.contact-page__column {
+  min-width: 0;
+}

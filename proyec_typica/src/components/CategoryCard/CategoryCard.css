@@ -1,0 +1,98 @@
+/*
+ * Tarjeta de categoría: solo la fotografía (formato 4:5).
+ * Capa negra al 40 % con el nombre centrado:
+ *   - desde 768 px y con mouse: aparece al pasar el cursor o al enfocar con teclado;
+ *   - en móvil (menos de 768 px, aunque haya mouse o trackpad) y en pantallas
+ *     táctiles: siempre visible.
+ */
+.category-card {
+  --card-transition: var(--dur-out) var(--ease-out);
+
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  color: var(--color-crema);
+  text-decoration: none;
+  background-color: var(--color-cafe);
+  border-radius: var(--radius-sm);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.category-card:hover {
+  color: var(--color-crema);
+}
+
+.category-card:focus-visible {
+  outline-offset: 3px;
+}
+
+.category-card .menu-media {
+  position: absolute;
+  inset: 0;
+  transition: transform var(--dur-image-out) var(--ease-out);
+}
+
+/* Capa negra semitransparente (40 %) con el nombre en el centro */
+.category-card__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3);
+  background-color: color-mix(in srgb, var(--color-negro) 40%, transparent);
+  transition: opacity var(--card-transition);
+}
+
+.category-card__name {
+  max-width: 100%;
+  font-family: var(--font-titulos);
+  /* mínimo 20 px en negrita: cuenta como texto grande para el contraste */
+  font-size: var(--text-h3);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  /* Halo oscuro discreto: mantiene el nombre legible sobre zonas claras de la foto */
+  text-shadow:
+    0 0 2px color-mix(in srgb, var(--color-negro) 70%, transparent),
+    0 1px 8px color-mix(in srgb, var(--color-negro) 70%, transparent);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Con mouse y pantalla ancha: la capa y el nombre solo aparecen al pasar el cursor o al enfocar */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .category-card__overlay {
+    opacity: 0;
+  }
+
+  .category-card:hover .category-card__overlay,
+  .category-card:focus-visible .category-card__overlay {
+    opacity: 1;
+    transition-duration: var(--dur-in);
+  }
+}
+
+/* Ligera ampliación de la foto al pasar el cursor (solo transform: nada se desplaza) */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .category-card:hover .menu-media,
+  .category-card:focus-visible .menu-media {
+    transform: scale(1.03);
+    transition-duration: var(--dur-image-in);
+  }
+}
+
+/* Esqueleto de carga: mismas medidas que la tarjeta real */
+.category-card--skeleton {
+  background-color: color-mix(in srgb, var(--color-cafe) 12%, var(--color-crema));
+}
+
+/* Al pulsar, la tarjeta se hunde apenas (respuesta táctil, solo transform) */
+.category-card {
+  transition: transform 160ms var(--ease-out);
+}
+
+.category-card:active {
+  transform: scale(0.985);
+}

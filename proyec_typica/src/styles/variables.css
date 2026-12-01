@@ -1,0 +1,138 @@
+/*
+ * Variables globales de Typica Café Tostaduría.
+ * Usa siempre estas variables en lugar de escribir colores o medidas a mano.
+ */
+
+:root {
+  /* Paleta de marca */
+  --color-crema: #fff5e4;
+  --color-naranja: #e85d04;
+  --color-amarillo: #ffba08;
+  --color-rojo: #b82b26;
+  --color-cafe: #382218;
+  /* Blanco puro: solo para el texto y los iconos del pie de página */
+  --color-blanco: #ffffff;
+  --color-blanco-calido: color-mix(in srgb, var(--color-blanco) 76%, var(--color-crema));
+  /* Negro puro: solo para capas oscuras semitransparentes sobre fotos */
+  --color-negro: #000000;
+
+  /* Tonos derivados de la paleta (mezclas de los colores de marca, sin colores nuevos) */
+  /* Superficie: crema algo más tostado, para bloques que se separan del fondo */
+  --color-superficie: color-mix(in srgb, var(--color-cafe) 6%, var(--color-crema));
+  /* Línea fina para separadores y bordes discretos */
+  --color-linea: color-mix(in srgb, var(--color-cafe) 22%, var(--color-crema));
+  /* Texto secundario (descripciones): ≈ 8:1 sobre crema */
+  --color-texto-suave: color-mix(in srgb, var(--color-cafe) 82%, var(--color-crema));
+  /* Velo café sobre fotos y videos */
+  --color-velo: color-mix(in srgb, var(--color-cafe) 40%, transparent);
+  /* Capa negra al 50 % sobre fotos de fondo con texto blanco encima */
+  --color-capa-foto: color-mix(in srgb, var(--color-negro) 50%, transparent);
+  /* Sombra suave del texto blanco sobre fotos: separa las letras de las zonas claras */
+  --sombra-texto-foto:
+    0 1px 2px color-mix(in srgb, var(--color-negro) 60%, transparent),
+    0 0 0.5rem color-mix(in srgb, var(--color-negro) 35%, transparent),
+    0 0 1.25rem color-mix(in srgb, var(--color-negro) 40%, transparent);
+
+  /*
+   * Verde de WhatsApp: EXCEPCIÓN a la paleta, solo para los botones de WhatsApp.
+   * El blanco sobre #25D366 (verde de marca) solo llega a ≈2:1 de contraste; el
+   * fondo de los botones usa un tono más profundo del mismo verde (≈4.9:1 con
+   * texto blanco), para que el texto se lea bien.
+   */
+  --color-whatsapp: #25d366;
+  --color-whatsapp-fondo: #17823e;
+  --color-whatsapp-fondo-hover: #0e6d30;
+
+  /* Colores por función */
+  --color-fondo: var(--color-crema);
+  --color-texto: var(--color-cafe);
+  --color-titulo: var(--color-cafe);
+  --color-enlace: var(--color-rojo);
+  --color-enlace-hover: var(--color-cafe);
+  --color-foco: var(--color-naranja);
+
+  /* Tipografías (provisionales) */
+  --font-titulos: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-texto: 'DM Sans Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --text-h1: clamp(2.25rem, 1.2rem + 4.4vw, 4.875rem);
+  --text-h2: clamp(1.75rem, 1.3rem + 2vw, 3rem);
+  --text-h3: clamp(1.25rem, 1.1rem + 0.8vw, 1.875rem);
+  --text-body: 1rem;
+  --text-lead: clamp(1rem, 0.93rem + 0.35vw, 1.25rem);
+  --text-secondary: 0.9375rem;
+  --text-label: 0.875rem;
+  --text-button: var(--text-label);
+  --leading-body: 1.6;
+  --leading-lead: 1.5;
+  --button-height: 2.75rem;
+
+  /* Títulos: interletrado algo cerrado en tamaños grandes */
+  --tracking-titulos: -0.015em;
+  --tracking-display: -0.025em;
+
+  /* Movimiento: curvas y duraciones compartidas */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-in: 150ms;
+  --dur-out: 120ms;
+  --dur-press: 90ms;
+  --dur-image-in: 600ms;
+  --dur-image-out: 400ms;
+
+  /* Escala de espaciado */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Ritmo vertical de las secciones: crece con la pantalla (48 px → 96 px) */
+  --section-space: clamp(3rem, 2rem + 4vw, 6rem);
+
+  /* Contenedor */
+  --container-max: 1200px;
+  --container-padding: var(--space-4);
+
+  /* Navegación */
+  --sidebar-width: 16rem;
+  --mobile-bar-height: 4rem;
+  --stripe-size: 4px;
+  --stripe-size-vertical: 6px;
+  --mobile-header-height: calc(var(--mobile-bar-height) + 3 * var(--stripe-size));
+  /* Barra superior de escritorio en las páginas interiores (todas menos inicio) */
+  --navbar-height: 5rem;
+  /* Espacio que deja libre la barra fija al saltar a una sección */
+  --scroll-offset: var(--mobile-header-height);
+
+  /* Bordes */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  /* Solo tarjetas amigables (sucursales) */
+  --radius-lg: 18px;
+  /* Píldoras: filtros de categorías y botones de las tarjetas */
+  --radius-pill: 999px;
+
+  /* Sombras muy ligeras, en café, para separar tarjetas del fondo crema */
+  --sombra-tarjeta:
+    0 1px 2px color-mix(in srgb, var(--color-cafe) 6%, transparent),
+    0 8px 20px -14px color-mix(in srgb, var(--color-cafe) 30%, transparent);
+  --sombra-tarjeta-hover:
+    0 1px 2px color-mix(in srgb, var(--color-cafe) 8%, transparent),
+    0 14px 28px -16px color-mix(in srgb, var(--color-cafe) 40%, transparent);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --container-padding: var(--space-8);
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    /* En escritorio no hay barra superior fija */
+    --scroll-offset: 0px;
+  }
+}

@@ -1,0 +1,41 @@
+.sidebar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    height: 100vh;
+    height: 100dvh;
+    background-color: var(--color-crema);
+  }
+}
+
+.sidebar__inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+  padding: var(--space-8) var(--space-6);
+  overflow-y: auto;
+}
+
+.sidebar__brand {
+  display: block;
+}
+
+.sidebar__logo {
+  width: 100%;
+  max-width: 12rem;
+}
+
+.sidebar__nav {
+  flex: 1;
+}
+
+.sidebar__footer .cart-link {
+  width: 100%;
+}

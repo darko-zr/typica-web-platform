@@ -1,0 +1,17 @@
+name: CI backend
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # mongodb-memory-server descarga MongoDB automáticamente para las pruebas de integración.
+      - run: npm test

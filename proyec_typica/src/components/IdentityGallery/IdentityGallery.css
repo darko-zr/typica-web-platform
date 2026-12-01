@@ -1,0 +1,47 @@
+/*
+ * Galería: dos filas de tres fotos 4:5, todas del mismo tamaño y alineadas a
+ * los bordes del contenedor (los mismos que el resto del inicio).
+ * Las fotos se recortan con cover, sin deformarse.
+ */
+.identity-gallery {
+  --gallery-gap: var(--space-2);
+
+  padding-block: var(--section-space);
+  background-color: var(--color-crema);
+}
+
+.identity-gallery__inner {
+  display: grid;
+  gap: var(--gallery-gap);
+}
+
+.identity-gallery__row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gallery-gap);
+}
+
+.identity-gallery__item {
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+.identity-gallery__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 768px) {
+  .identity-gallery {
+    --gallery-gap: var(--space-4);
+  }
+}
+
+@media (min-width: 1024px) {
+  .identity-gallery {
+    --gallery-gap: var(--space-6);
+  }
+}

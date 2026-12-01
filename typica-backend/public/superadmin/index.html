@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Typica · Super Admin</title>
+  <link rel="stylesheet" href="./estilos.css">
+</head>
+<body>
+  <!-- MODELO BASE: estructura funcional provisional. Se reemplazará con los wireframes del equipo de Diseño. -->
+  <div class="banda-base">Modelo base del portal Super Admin · el diseño final se aplicará con los wireframes</div>
+
+  <!-- ============================ ACCESO ============================ -->
+  <main id="vista-acceso" class="acceso" hidden>
+    <section class="tarjeta acceso__tarjeta">
+      <div class="marca">TYPICA<span>Super Admin</span></div>
+
+      <form id="form-login" class="formulario" autocomplete="on">
+        <h1>Iniciar sesión</h1>
+        <label>Correo<input name="email" type="email" required autocomplete="username"></label>
+        <label>Contraseña<input name="clave" type="password" required autocomplete="current-password"></label>
+        <button class="boton boton--primario" type="submit">Continuar</button>
+      </form>
+
+      <form id="form-2fa" class="formulario" hidden autocomplete="off">
+        <h1>Verificación en dos pasos</h1>
+        <p class="ayuda">Escribe el código de 6 dígitos de tu app autenticadora.</p>
+        <label data-modo="app">Código<input name="codigo" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code"></label>
+        <label data-modo="recuperacion" hidden>Código de recuperación<input name="codigo_recuperacion" placeholder="XXXXX-XXXXX" maxlength="11"></label>
+        <button class="boton boton--primario" type="submit">Verificar</button>
+        <button class="boton boton--enlace" type="button" id="alternar-recuperacion">Usar un código de recuperación</button>
+      </form>
+
+      <form id="form-enrolar" class="formulario" hidden autocomplete="off">
+        <h1>Activa la verificación en dos pasos</h1>
+        <ol class="pasos">
+          <li>Instala Google Authenticator, Microsoft Authenticator o Authy.</li>
+          <li>Escanea este código QR o escribe la clave manualmente.</li>
+          <li>Escribe el código de 6 dígitos que muestra la app.</li>
+        </ol>
+        <img id="qr" alt="Código QR para la app autenticadora" width="220" height="220">
+        <code id="secreto" class="secreto"></code>
+        <label>Código<input name="codigo" inputmode="numeric" pattern="\d{6}" maxlength="6" required autocomplete="one-time-code"></label>
+        <button class="boton boton--primario" type="submit">Activar</button>
+      </form>
+
+      <section id="panel-codigos" class="formulario" hidden>
+        <h1>Guarda tus códigos de recuperación</h1>
+        <p class="ayuda">Cada código sirve una sola vez si pierdes el teléfono. No se volverán a mostrar.</p>
+        <ul id="lista-codigos" class="codigos"></ul>
+        <button class="boton" type="button" id="copiar-codigos">Copiar</button>
+        <button class="boton boton--primario" type="button" id="codigos-listos">Ya los guardé</button>
+      </section>
+
+      <p id="error-acceso" class="error" role="alert"></p>
+    </section>
+  </main>
+
+  <!-- ============================ PORTAL ============================ -->
+  <div id="vista-portal" class="portal" hidden>
+    <aside class="menu">
+      <div class="marca marca--menu">TYPICA<span>Super Admin</span></div>
+      <nav>
+        <button data-seccion="resumen" class="menu__item activo">Resumen</button>
+        <button data-seccion="usuarios" class="menu__item">Usuarios</button>
+        <button data-seccion="configuracion" class="menu__item">Configuración del sitio</button>
+        <button data-seccion="auditoria" class="menu__item">Auditoría</button>
+        <button data-seccion="cuenta" class="menu__item">Mi cuenta</button>
+      </nav>
+    </aside>
+
+    <div class="contenido">
+      <header class="cabecera">
+        <h1 id="titulo-seccion">Resumen</h1>
+        <div class="cabecera__usuario">
+          <span id="usuario-email"></span>
+          <small id="sesion-expira"></small>
+          <button class="boton boton--chico" id="salir">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <div id="aviso" class="aviso" role="status" hidden></div>
+
+      <!-- Resumen -->
+      <section data-panel="resumen">
+        <div class="grilla" id="tarjetas-resumen"></div>
+        <div class="columnas">
+          <div class="tarjeta">
+            <h2>Accesos recientes de super admin</h2>
+            <table class="tabla"><thead><tr><th>Fecha</th><th>Correo</th><th>IP</th><th>Método</th></tr></thead><tbody id="tabla-accesos"></tbody></table>
+          </div>
+          <div class="tarjeta">
+            <h2>Cuentas bloqueadas</h2>
+            <table class="tabla"><thead><tr><th>Usuario</th><th>Rol</th><th>Hasta</th></tr></thead><tbody id="tabla-bloqueadas"></tbody></table>
+          </div>
+        </div>
+        <div class="tarjeta tarjeta--peligro">
+          <h2>Emergencia</h2>
+          <p>Cierra la sesión de todos los usuarios del panel y de los demás super admins. Úsalo si sospechas un acceso indebido.</p>
+          <button class="boton boton--peligro" id="cerrar-todas">Cerrar todas las sesiones</button>
+        </div>
+      </section>
+
+      <!-- Usuarios -->
+      <section data-panel="usuarios" hidden>
+        <div class="tarjeta">
+          <h2>Nuevo usuario del panel</h2>
+          <form id="form-usuario" class="fila-formulario">
+            <input name="nombre" placeholder="Nombre" required maxlength="80">
+            <input name="email" type="email" placeholder="Correo" required maxlength="120">
+            <select name="rol"><option value="personal">Personal</option><option value="admin">Administrador</option></select>
+            <button class="boton boton--primario" type="submit">Crear</button>
+          </form>
+        </div>
+        <div class="tarjeta">
+          <div class="fila-formulario">
+            <input id="buscar-usuario" placeholder="Buscar por nombre o correo">
+            <select id="filtro-rol"><option value="">Todos los roles</option><option value="superadmin">Super admin</option><option value="admin">Administrador</option><option value="personal">Personal</option></select>
+          </div>
+          <table class="tabla">
+            <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th>Sesiones</th><th>Acciones</th></tr></thead>
+            <tbody id="tabla-usuarios"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Configuración -->
+      <section data-panel="configuracion" hidden>
+        <form id="form-config" class="tarjeta formulario formulario--ancho">
+          <h2>Datos del negocio</h2>
+          <label>Nombre del negocio<input name="nombre_negocio" maxlength="60"></label>
+          <label>WhatsApp del local (591 + 8 dígitos, vacío = el del servidor)<input name="whatsapp_phone" maxlength="15"></label>
+
+          <h2>Pedidos en línea</h2>
+          <label class="interruptor"><input type="checkbox" name="pedidos_habilitados"> Recibir pedidos en línea</label>
+          <label>Mensaje cuando los pedidos están pausados<input name="mensaje_pedidos_pausados" maxlength="200"></label>
+
+          <h2>Mantenimiento</h2>
+          <label class="interruptor"><input type="checkbox" name="modo_mantenimiento"> Sitio público en mantenimiento</label>
+          <label>Mensaje de mantenimiento<input name="mensaje_mantenimiento" maxlength="200"></label>
+
+          <h2>Aviso en el sitio</h2>
+          <label class="interruptor"><input type="checkbox" name="aviso.activo"> Mostrar aviso</label>
+          <label>Texto del aviso<input name="aviso.texto" maxlength="200"></label>
+          <label>Tipo<select name="aviso.tipo"><option value="info">Información</option><option value="alerta">Alerta</option></select></label>
+
+          <h2>Funciones de inteligencia artificial</h2>
+          <p class="ayuda">"Según el servidor" usa el valor de las variables de entorno.</p>
+          <div id="funciones"></div>
+
+          <button class="boton boton--primario" type="submit">Guardar cambios</button>
+        </form>
+      </section>
+
+      <!-- Auditoría -->
+      <section data-panel="auditoria" hidden>
+        <div class="tarjeta">
+          <form id="form-auditoria" class="fila-formulario">
+            <input name="desde" type="date">
+            <input name="hasta" type="date">
+            <input name="actor" placeholder="Correo del usuario">
+            <input name="accion" placeholder="Acción (ej. super., panel.login)">
+            <select name="resultado"><option value="">Todos</option><option value="ok">Correctos</option><option value="fallo">Fallidos</option></select>
+            <button class="boton" type="submit">Filtrar</button>
+            <button class="boton" type="button" id="exportar-auditoria">Exportar CSV</button>
+            <button class="boton" type="button" id="verificar-auditoria">Verificar integridad</button>
+          </form>
+          <p id="resultado-verificacion" class="ayuda"></p>
+          <table class="tabla">
+            <thead><tr><th>#</th><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Recurso</th><th>Resultado</th><th>IP</th></tr></thead>
+            <tbody id="tabla-auditoria"></tbody>
+          </table>
+          <div class="paginacion"><button class="boton boton--chico" id="pag-anterior">Anterior</button><span id="pag-info"></span><button class="boton boton--chico" id="pag-siguiente">Siguiente</button></div>
+        </div>
+      </section>
+
+      <!-- Mi cuenta -->
+      <section data-panel="cuenta" hidden>
+        <form id="form-clave" class="tarjeta formulario formulario--ancho" autocomplete="off">
+          <h2>Cambiar contraseña</h2>
+          <p class="ayuda">Mínimo 12 caracteres, con mayúsculas, minúsculas y números.</p>
+          <label>Contraseña actual<input name="actual" type="password" required autocomplete="current-password"></label>
+          <label>Contraseña nueva<input name="nueva" type="password" required minlength="12" autocomplete="new-password"></label>
+          <button class="boton boton--primario" type="submit">Cambiar</button>
+        </form>
+        <div class="tarjeta">
+          <h2>Códigos de recuperación</h2>
+          <p class="ayuda" id="codigos-restantes"></p>
+          <button class="boton" id="regenerar-codigos">Generar códigos nuevos</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Confirmación con código 2FA para acciones críticas -->
+  <dialog id="dialogo-codigo">
+    <form method="dialog" class="formulario">
+      <h2 id="dialogo-titulo">Confirma con tu código</h2>
+      <p class="ayuda">Escribe el código actual de tu app autenticadora.</p>
+      <input name="codigo" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" required>
+      <div class="acciones">
+        <button class="boton" value="cancelar" formnovalidate>Cancelar</button>
+        <button class="boton boton--primario" value="ok">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Mostrar una contraseña temporal una sola vez -->
+  <dialog id="dialogo-mensaje">
+    <form method="dialog" class="formulario">
+      <h2 id="mensaje-titulo"></h2>
+      <p id="mensaje-texto"></p>
+      <code id="mensaje-valor" class="secreto"></code>
+      <div class="acciones"><button class="boton boton--primario" value="ok">Entendido</button></div>
+    </form>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

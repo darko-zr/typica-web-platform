@@ -1,0 +1,184 @@
+.social-profile-embed {
+  --skeleton-tint: color-mix(in srgb, var(--color-cafe) 12%, var(--color-crema));
+  --embed-space: calc(12.125rem + 66.67cqi);
+
+  display: grid;
+  min-width: 0;
+  padding: var(--profile-padding);
+  container-type: inline-size;
+}
+
+.social-profile-embed--tiktok {
+  --embed-space: clamp(23rem, calc(10.75rem + 62.5cqi), 31rem);
+}
+
+.social-profile-embed__viewport {
+  position: relative;
+  min-block-size: var(--embed-space);
+}
+
+.social-profile-embed__mount {
+  position: relative;
+  min-width: 0;
+}
+
+.social-profile-embed__mount blockquote {
+  margin: 0;
+}
+
+/* Instagram usa la altura de su marcador cuando monta el iframe. */
+.social-profile-embed__mount .instagram-media > a {
+  visibility: hidden;
+}
+
+.social-profile-embed__mount .tiktok-embed > section {
+  display: none;
+}
+
+.social-profile-embed__mount iframe {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  border: 0;
+  border-radius: var(--radius-md);
+}
+
+.social-profile-embed__mount[inert] {
+  position: absolute;
+  inset: 0 0 auto;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.social-profile-embed__skeleton,
+.social-profile-embed__fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  border: 1px solid color-mix(in srgb, var(--color-cafe) 15%, transparent);
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--color-crema) 96%, var(--color-cafe));
+}
+
+.social-profile-embed__skeleton {
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  gap: var(--space-4);
+  padding: clamp(var(--space-3), 4cqi, var(--space-6));
+}
+
+.social-profile-embed__skeleton-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 4rem;
+}
+
+.social-profile-embed__avatar,
+.social-profile-embed__lines span,
+.social-profile-embed__tiles span {
+  display: block;
+  background-color: var(--skeleton-tint);
+  animation: social-profile-pulse 1.8s ease-in-out infinite alternate;
+}
+
+.social-profile-embed__avatar {
+  flex: 0 0 3.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.social-profile-embed__lines {
+  display: grid;
+  flex: 1;
+  gap: var(--space-2);
+}
+
+.social-profile-embed__lines span {
+  width: 64%;
+  height: 0.625rem;
+  border-radius: var(--radius-sm);
+}
+
+.social-profile-embed__lines span:first-child {
+  width: 42%;
+}
+
+.social-profile-embed__lines span:last-child {
+  width: 80%;
+}
+
+.social-profile-embed__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: var(--space-2);
+  align-self: center;
+}
+
+.social-profile-embed__tiles span {
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+}
+
+.social-profile-embed--tiktok .social-profile-embed__tiles {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  max-height: 15.5rem;
+  aspect-ratio: 1.7;
+}
+
+.social-profile-embed--tiktok .social-profile-embed__tiles span {
+  aspect-ratio: auto;
+}
+
+.social-profile-embed--tiktok .social-profile-embed__tiles span:first-child {
+  grid-row: span 2;
+}
+
+.social-profile-embed__fallback {
+  place-items: center;
+  align-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.social-profile-embed__fallback p {
+  max-width: 27ch;
+  margin: 0;
+}
+
+.social-profile-embed__fallback p:first-of-type {
+  font-family: var(--font-titulos);
+  font-size: clamp(1.125rem, 4.6cqi, 1.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.social-profile-embed__fallback p:last-child {
+  font-size: 0.875rem;
+}
+
+.social-profile-embed__stamp {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  aspect-ratio: 1;
+  margin-bottom: var(--space-2);
+  color: var(--color-cafe);
+  background-color: var(--color-amarillo);
+  border: 1px solid var(--color-cafe);
+  border-radius: 50%;
+}
+
+.social-profile-embed__stamp svg {
+  width: 1.375rem;
+}
+
+@keyframes social-profile-pulse {
+  from { opacity: 0.58; }
+  to { opacity: 1; }
+}

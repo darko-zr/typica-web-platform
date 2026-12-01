@@ -1,0 +1,99 @@
+/* MODELO BASE del portal Super Admin. Estilos provisionales hasta tener los wireframes. */
+:root {
+  --cafe: #3b2a1e;
+  --cafe-claro: #8b5a2b;
+  --crema: #f6efe7;
+  --fondo: #fbf8f4;
+  --borde: #e2d6c8;
+  --texto: #1f1a16;
+  --suave: #6b6058;
+  --ok: #2e7d32;
+  --peligro: #b71c1c;
+  --alerta: #b26a00;
+  --radio: 10px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+[hidden] { display: none !important; }
+h1 { font-size: 1.4rem; margin: 0 0 .5rem; }
+h2 { font-size: 1.05rem; margin: 0 0 .75rem; color: var(--cafe); }
+
+.banda-base { background: var(--alerta); color: #fff; text-align: center; font-size: .8rem; padding: .35rem; }
+
+.marca { font-weight: 800; letter-spacing: .12em; font-size: 1.6rem; color: var(--cafe); display: flex; flex-direction: column; margin-bottom: 1rem; }
+.marca span { font-size: .75rem; letter-spacing: .05em; font-weight: 600; color: var(--cafe-claro); }
+.marca--menu { color: #fff; padding: 1.25rem 1rem; margin: 0; }
+.marca--menu span { color: var(--borde); }
+
+.tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.25rem; margin-bottom: 1rem; }
+.tarjeta--peligro { border-color: #f1c0c0; background: #fff8f8; }
+
+.acceso { display: grid; place-items: center; min-height: calc(100vh - 30px); padding: 1rem; }
+.acceso__tarjeta { width: min(420px, 100%); }
+
+.formulario { display: flex; flex-direction: column; gap: .75rem; }
+.formulario--ancho { max-width: 640px; }
+label { display: flex; flex-direction: column; gap: .3rem; font-size: .9rem; color: var(--suave); }
+input, select { font: inherit; padding: .6rem .7rem; border: 1px solid var(--borde); border-radius: 8px; background: #fff; color: var(--texto); }
+input:focus, select:focus, button:focus-visible { outline: 3px solid #d9b98f; outline-offset: 1px; }
+.interruptor { flex-direction: row; align-items: center; gap: .5rem; color: var(--texto); }
+.interruptor input { width: 18px; height: 18px; }
+.ayuda { color: var(--suave); font-size: .85rem; margin: 0; }
+.error { color: var(--peligro); min-height: 1.2rem; font-size: .9rem; margin: .5rem 0 0; }
+.pasos { margin: 0; padding-left: 1.2rem; color: var(--suave); font-size: .9rem; }
+#qr { align-self: center; border: 1px solid var(--borde); border-radius: 8px; }
+.secreto { display: block; background: var(--crema); padding: .6rem; border-radius: 8px; word-break: break-all; text-align: center; font-size: .95rem; }
+.codigos { display: grid; grid-template-columns: repeat(2, 1fr); gap: .4rem; list-style: none; padding: 0; margin: 0; font-family: ui-monospace, monospace; }
+.codigos li { background: var(--crema); padding: .4rem; border-radius: 6px; text-align: center; }
+
+.boton { font: inherit; padding: .6rem 1rem; border-radius: 8px; border: 1px solid var(--borde); background: #fff; color: var(--cafe); cursor: pointer; min-height: 44px; }
+.boton:hover { background: var(--crema); }
+.boton--primario { background: var(--cafe); color: #fff; border-color: var(--cafe); }
+.boton--primario:hover { background: var(--cafe-claro); }
+.boton--peligro { background: var(--peligro); color: #fff; border-color: var(--peligro); }
+.boton--enlace { border: none; background: none; text-decoration: underline; color: var(--cafe-claro); }
+.boton--chico { padding: .35rem .7rem; min-height: 34px; font-size: .85rem; }
+
+.portal { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 30px); }
+.menu { background: var(--cafe); }
+.menu nav { display: flex; flex-direction: column; padding: .5rem; gap: .25rem; }
+.menu__item { text-align: left; font: inherit; color: #f3e9de; background: none; border: none; padding: .7rem .9rem; border-radius: 8px; cursor: pointer; }
+.menu__item:hover, .menu__item.activo { background: rgba(255, 255, 255, .12); color: #fff; }
+.contenido { padding: 1.25rem 1.5rem; overflow-x: auto; }
+.cabecera { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.cabecera__usuario { display: flex; align-items: center; gap: .75rem; color: var(--suave); font-size: .9rem; }
+
+.aviso { padding: .75rem 1rem; border-radius: 8px; margin-bottom: 1rem; background: #e8f5e9; color: var(--ok); }
+.aviso.error-aviso { background: #fdecea; color: var(--peligro); }
+
+.grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.indicador { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem; }
+.indicador small { color: var(--suave); display: block; margin-bottom: .3rem; }
+.indicador strong { font-size: 1.4rem; color: var(--cafe); }
+.indicador.ok strong { color: var(--ok); }
+.indicador.mal strong { color: var(--peligro); }
+.columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+.tabla { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.tabla th { text-align: left; color: var(--suave); font-weight: 600; border-bottom: 1px solid var(--borde); padding: .5rem; }
+.tabla td { border-bottom: 1px solid #f0e8de; padding: .5rem; vertical-align: top; }
+.etiqueta { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .75rem; background: var(--crema); color: var(--cafe); }
+.etiqueta.ok { background: #e8f5e9; color: var(--ok); }
+.etiqueta.mal { background: #fdecea; color: var(--peligro); }
+.acciones-fila { display: flex; flex-wrap: wrap; gap: .3rem; }
+.fila-formulario { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .75rem; }
+.fila-formulario input, .fila-formulario select { flex: 1 1 140px; }
+.paginacion { display: flex; gap: .75rem; align-items: center; justify-content: flex-end; margin-top: .75rem; }
+
+dialog { border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.25rem; width: min(380px, 92vw); }
+dialog::backdrop { background: rgba(31, 26, 22, .45); }
+.acciones { display: flex; justify-content: flex-end; gap: .5rem; }
+
+@media (max-width: 800px) {
+  .portal { grid-template-columns: 1fr; }
+  .menu nav { flex-direction: row; overflow-x: auto; }
+  .columnas { grid-template-columns: 1fr; }
+}

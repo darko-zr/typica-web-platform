@@ -1,0 +1,27 @@
+/*
+ * Tablero de ajedrez con cuadros sólidos (sin degradado visible): el
+ * conic-gradient con cortes duros dibuja un bloque de 2 × 2 cuadros que se repite.
+ */
+.checker-stripe {
+  --checker-size: 0.75rem;
+  --checker-dark: var(--color-cafe);
+  --checker-light: var(--color-crema);
+
+  height: calc(var(--checker-size) * 2);
+  background-color: var(--checker-light);
+  background-image: repeating-conic-gradient(
+    var(--checker-dark) 0 25%,
+    var(--checker-light) 0 50%
+  );
+  background-size: calc(var(--checker-size) * 2) calc(var(--checker-size) * 2);
+}
+
+@media (min-width: 768px) {
+  .checker-stripe {
+    --checker-size: 1rem;
+  }
+}
+
+.checker-stripe--amarillo {
+  --checker-light: var(--color-amarillo);
+}

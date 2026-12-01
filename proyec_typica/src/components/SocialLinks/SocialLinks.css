@@ -1,0 +1,104 @@
+/* Fondo amarillo de la paleta: el texto va en café para mantener el contraste */
+.social-links {
+  color: var(--color-cafe);
+  background-color: var(--color-amarillo);
+}
+
+.social-links__inner {
+  padding-block: var(--space-12);
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .social-links__inner {
+    padding-block: var(--space-16);
+  }
+}
+
+.social-links__title {
+  margin-bottom: var(--space-2);
+}
+
+.social-links__subtitle {
+  margin-bottom: var(--space-8);
+  font-size: var(--text-lead);
+}
+
+/* Celulares estrechos: 2 × 2 (simétrico). Desde 420 px: las cuatro en fila */
+.social-links__list {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+  gap: var(--space-6) var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 420px) {
+  .social-links__list {
+    grid-template-columns: repeat(4, auto);
+    gap: var(--space-6);
+  }
+}
+
+@media (min-width: 768px) {
+  .social-links__list {
+    gap: var(--space-6) var(--space-12);
+  }
+}
+
+.social-links__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 4.5rem;
+  color: var(--color-cafe);
+  text-decoration: none;
+}
+
+.social-links__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  color: var(--color-crema);
+  background-color: var(--color-cafe);
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+}
+
+@media (min-width: 768px) {
+  .social-links__badge {
+    width: 4rem;
+    height: 4rem;
+  }
+}
+
+.social-links__icon {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+.social-links__name {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.social-links__item--link:hover {
+  color: var(--color-cafe);
+}
+
+.social-links__item--link:hover .social-links__badge {
+  background-color: var(--color-rojo);
+}
+
+.social-links__note {
+  margin: var(--space-6) 0 0;
+  font-size: 0.875rem;
+  font-style: italic;
+}

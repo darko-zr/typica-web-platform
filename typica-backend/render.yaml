@@ -1,0 +1,40 @@
+# Despliegue en Render (Free Web Service). Los secretos se cargan en el panel de Render.
+services:
+  - type: web
+    name: typica-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TZ_NEGOCIO
+        value: America/La_Paz
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
+      - key: WHATSAPP_PHONE
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_CARPETA
+        value: typica/prod
+      - key: AI_SERVICE_URL
+        sync: false
+      - key: AI_SERVICE_TOKEN
+        sync: false
+      - key: SUPER_JWT_SECRET
+        generateValue: true
+      - key: SUPER_CLAVE_CIFRADO
+        sync: false
+      - key: SUPER_IPS_PERMITIDAS
+        sync: false

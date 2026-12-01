@@ -1,0 +1,256 @@
+/*
+ * Estilos globales base.
+ * Enfoque mobile-first: los estilos por defecto son para 360 px
+ * y se amplían con media queries de min-width (768px, 1024px).
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* scroll-padding-top: el foco y los saltos nunca quedan ocultos bajo la barra fija */
+html {
+  scroll-padding-top: var(--scroll-offset);
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-texto);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-titulos);
+  font-weight: 600;
+  /* Tamaño óptico de Fraunces: trazos más finos y con más contraste en tamaños grandes */
+  font-optical-sizing: auto;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-titulos);
+  color: var(--color-titulo);
+  text-wrap: balance;
+}
+
+h1,
+h2 {
+  letter-spacing: var(--tracking-display);
+}
+
+h1 {
+  font-size: var(--text-h1);
+}
+
+h2 {
+  font-size: var(--text-h2);
+}
+
+h3 {
+  font-size: var(--text-h3);
+}
+
+p {
+  margin: 0 0 var(--space-4);
+  text-wrap: pretty;
+}
+
+.text-lead {
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+}
+
+a {
+  color: var(--color-enlace);
+}
+
+a:hover {
+  color: var(--color-enlace-hover);
+}
+
+img,
+picture,
+video,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Utilidades de layout */
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-padding);
+}
+
+.section {
+  padding-block: var(--section-space);
+}
+
+/* Secciones a las que se salta con enlaces #: no quedan bajo la barra móvil fija */
+.scroll-target {
+  scroll-margin-top: var(--scroll-offset);
+}
+
+/* Botones reutilizables (enlaces o <button>) */
+.button,
+.cta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--button-height);
+  padding: var(--space-3) var(--space-6);
+  font-family: var(--font-texto);
+  font-size: var(--text-button);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--dur-out) var(--ease-out),
+    border-color var(--dur-out) var(--ease-out),
+    color var(--dur-out) var(--ease-out),
+    transform var(--dur-out) var(--ease-out);
+}
+
+@media (min-width: 400px) {
+  .button,
+  .cta-button {
+    letter-spacing: 0.12em;
+  }
+}
+
+.button svg {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.button--primary,
+.cta-button {
+  color: var(--color-crema);
+  background-color: var(--color-rojo);
+  border-color: var(--color-rojo);
+}
+
+.button--primary:hover,
+.cta-button:hover {
+  color: var(--color-crema);
+  background-color: var(--color-cafe);
+  border-color: var(--color-cafe);
+}
+
+.button--outline {
+  color: var(--color-cafe);
+  background-color: transparent;
+  border-color: var(--color-cafe);
+}
+
+/* El fondo y el texto cambian a la vez, sin transición: si se fundieran, ambos
+   colores se cruzarían a mitad de camino y el texto dejaría de leerse. */
+.button--outline {
+  transition:
+    border-color var(--dur-out) var(--ease-out),
+    transform var(--dur-out) var(--ease-out);
+}
+
+.button--outline:hover {
+  color: var(--color-crema);
+  background-color: var(--color-cafe);
+}
+
+/*
+ * Respuesta de los botones: con mouse suben 1 px al pasar el cursor; al pulsar
+ * (con cualquier puntero) se hunden y se encogen apenas, para que el clic se sienta.
+ * Solo transform: no mueve nada a su alrededor.
+ */
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not([aria-disabled='true']):not(:disabled),
+  .cta-button:hover {
+    transform: translateY(-1px);
+    transition-duration: var(--dur-in);
+  }
+}
+
+.button:active:not([aria-disabled='true']):not(:disabled),
+.cta-button:active {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: var(--dur-press);
+}
+
+/* Botón sin destino todavía (dato pendiente): visible pero inactivo */
+.button[aria-disabled='true'],
+.button:disabled {
+  color: var(--color-cafe);
+  background-color: transparent;
+  border-color: var(--color-cafe);
+  border-style: dashed;
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

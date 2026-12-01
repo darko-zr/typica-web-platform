@@ -1,0 +1,48 @@
+.scroll-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--color-crema);
+  background: none;
+  border: 2px solid var(--color-crema);
+  border-radius: 50%;
+  opacity: 0.8;
+  transition:
+    opacity 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.scroll-indicator:hover {
+  color: var(--color-cafe);
+  background-color: var(--color-crema);
+  opacity: 1;
+}
+
+.scroll-indicator__icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  /* Dos repeticiones (menos de 5 s) y se detiene, según WCAG 2.2.2 */
+  animation: scroll-indicator-nudge 2.4s ease-in-out 2;
+}
+
+@keyframes scroll-indicator-nudge {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+
+  30% {
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-indicator__icon {
+    animation: none;
+  }
+}

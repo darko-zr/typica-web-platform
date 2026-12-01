@@ -1,0 +1,78 @@
+.main-layout {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Páginas interiores: barra arriba, contenido y pie de página siempre abajo */
+.main-layout--topbar {
+  display: flex;
+  flex-direction: column;
+}
+
+.main-layout--topbar .main-layout__content {
+  flex: 1;
+}
+
+/* Inicio: barra lateral + contenido */
+@media (min-width: 1024px) {
+  .main-layout--sidebar {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  }
+
+  .main-layout--sidebar > .footer {
+    grid-column: 2;
+  }
+
+  /* Páginas interiores: la barra superior fija ocupa espacio al saltar a secciones.
+     Se define en :root para que también lo use scroll-padding-top de <html>. */
+  :root:has(.main-layout--topbar) {
+    --scroll-offset: calc(var(--navbar-height) + 3 * var(--stripe-size));
+  }
+}
+
+.main-layout__content {
+  min-width: 0;
+}
+
+.main-layout__content:focus {
+  outline: none;
+}
+
+/*
+ * Transición al cambiar de página: el contenido nuevo aparece con un fundido
+ * y un leve desplazamiento. Con movimiento reducido, global.css la anula.
+ */
+.main-layout__page {
+  animation: page-enter 200ms var(--ease-enter);
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Enlace para saltar la navegación con teclado */
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  font-weight: 700;
+  color: var(--color-crema);
+  background-color: var(--color-cafe);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  color: var(--color-crema);
+  transform: translateY(0);
+}

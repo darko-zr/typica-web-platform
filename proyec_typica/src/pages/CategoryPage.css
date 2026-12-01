@@ -1,0 +1,57 @@
+.category-page__top {
+  padding-block: var(--space-2);
+}
+
+.category-page__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--color-cafe);
+}
+
+.category-page__back:hover {
+  color: var(--color-rojo);
+}
+
+.category-page__back-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  transition: transform 250ms ease;
+}
+
+.category-page__back:hover .category-page__back-icon {
+  transform: translateX(-0.25rem);
+}
+
+.category-page__body {
+  display: grid;
+  gap: var(--space-8);
+  max-width: 72rem;
+  padding-block: var(--space-6) var(--space-12);
+}
+
+@media (min-width: 1024px) {
+  .category-page__body {
+    gap: var(--space-12);
+    padding-block: var(--space-8) var(--space-16);
+  }
+}
+
+.category-page__empty {
+  margin: 0;
+  text-align: center;
+}
+
+.category-page--missing .category-page__back {
+  color: var(--color-rojo);
+}
+
+/* Recibe el foco tras un reintento; no necesita contorno propio */
+.category-page:focus {
+  outline: none;
+}
