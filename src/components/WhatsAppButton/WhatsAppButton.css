@@ -1,0 +1,96 @@
+/*
+ * Botón de WhatsApp: fondo verde de WhatsApp, logotipo y texto blancos.
+ * El verde es una excepción a la paleta reservada a estos botones
+ * (ver --color-whatsapp-* en variables.css).
+ */
+.whatsapp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--button-height);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-texto);
+  font-size: var(--text-secondary);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  color: var(--color-blanco);
+  background-color: var(--color-whatsapp-fondo);
+  border: 2px solid var(--color-whatsapp-fondo);
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--dur-out) var(--ease-out),
+    border-color var(--dur-out) var(--ease-out),
+    transform var(--dur-out) var(--ease-out);
+}
+
+.whatsapp-button--pill {
+  border-radius: var(--radius-pill);
+}
+
+.whatsapp-button:hover {
+  color: var(--color-blanco);
+  background-color: var(--color-whatsapp-fondo-hover);
+  border-color: var(--color-whatsapp-fondo-hover);
+}
+
+.whatsapp-button:focus-visible {
+  outline-color: var(--color-cafe);
+}
+
+.whatsapp-button__logo {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.whatsapp-button__text {
+  min-width: 0;
+}
+
+/* Con mouse sube 1 px; al pulsar se hunde apenas (igual que los demás botones) */
+@media (hover: hover) and (pointer: fine) {
+  .whatsapp-button:not(.whatsapp-button--disabled):hover {
+    transform: translateY(-1px);
+    transition-duration: var(--dur-in);
+  }
+}
+
+.whatsapp-button:not(.whatsapp-button--disabled):active {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: var(--dur-press);
+}
+
+/* Sin número registrado: se ve, pero inactivo y con el aviso */
+.whatsapp-button--disabled,
+.whatsapp-button--disabled:hover {
+  color: var(--color-cafe);
+  background-color: color-mix(in srgb, var(--color-whatsapp-fondo) 8%, var(--color-crema));
+  border-color: color-mix(in srgb, var(--color-whatsapp-fondo) 55%, var(--color-crema));
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.whatsapp-button--disabled .whatsapp-button__logo {
+  color: var(--color-whatsapp-fondo);
+}
+
+.whatsapp-button__note {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+@media (forced-colors: active) {
+  .whatsapp-button {
+    border-color: ButtonText;
+  }
+
+  .whatsapp-button--disabled {
+    color: GrayText;
+    border-color: GrayText;
+  }
+}

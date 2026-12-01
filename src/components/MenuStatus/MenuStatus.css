@@ -1,0 +1,28 @@
+.menu-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  border: 2px dashed color-mix(in srgb, var(--color-cafe) 35%, var(--color-crema));
+  border-radius: var(--radius-sm);
+}
+
+.menu-status--error {
+  border-color: var(--color-rojo);
+}
+
+.menu-status__message {
+  max-width: 32rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Mensaje de carga visible (por ejemplo, mientras llegan los productos) */
+.menu-status__loading {
+  margin: 0;
+  padding-block: var(--space-8);
+  font-weight: 600;
+  text-align: center;
+}

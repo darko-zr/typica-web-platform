@@ -1,0 +1,125 @@
+.contact-info {
+  min-width: 0;
+}
+
+/* Título de la columna */
+.contact-info__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.contact-info__title {
+  margin: 0;
+}
+
+.contact-info__intro {
+  max-width: 34rem;
+  margin-bottom: var(--space-8);
+  font-size: var(--text-lead);
+}
+
+/* Datos: icono pequeño + etiqueta + valor, separados por líneas discretas */
+.contact-info__list {
+  margin: 0 0 var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+
+.contact-info__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-cafe) 18%, transparent);
+}
+
+.contact-info__item:first-child {
+  border-top: 1px solid color-mix(in srgb, var(--color-cafe) 18%, transparent);
+}
+
+.contact-info__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--color-cafe);
+  background-color: var(--color-amarillo);
+  border-radius: 50%;
+}
+
+.contact-info__icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.contact-info__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.contact-info__label {
+  font-size: var(--text-label);
+  font-weight: 700;
+}
+
+.contact-info__value {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.contact-info__link {
+  font-weight: 600;
+}
+
+/* Varios teléfonos o correos: uno debajo del otro; los correos largos se
+   parten en lugar de desbordar en pantallas angostas */
+.contact-info__values {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-info__values .contact-info__link {
+  display: inline-block;
+  padding-block: 0.125rem;
+}
+
+.contact-info__pending {
+  font-style: italic;
+}
+
+/* Botones: los dos con el mismo tamaño. Apilados a todo el ancho en móvil;
+   en dos columnas iguales cuando hay espacio (la fila iguala también su alto). */
+.contact-info__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+@media (min-width: 480px) {
+  .contact-info__actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.contact-info__actions {
+  grid-auto-rows: minmax(3.25rem, auto);
+}
+
+.contact-info__actions > * {
+  min-height: 3.25rem;
+  padding: var(--space-2) var(--space-4);
+}
+
+.contact-info__whatsapp .whatsapp-button__logo {
+  width: 1.375rem;
+  height: 1.375rem;
+}

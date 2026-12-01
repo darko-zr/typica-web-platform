@@ -1,0 +1,192 @@
+.location-filters {
+  padding: var(--space-4);
+  background-color: var(--color-blanco-calido);
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radius-lg);
+}
+
+.location-filters__title {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-h3);
+}
+
+.location-filters__selects {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.location-filters__field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  font-size: var(--text-label);
+  font-weight: 700;
+}
+
+.location-filters__control {
+  position: relative;
+}
+
+.location-filters__control select {
+  width: 100%;
+  min-height: var(--button-height);
+  appearance: none;
+  padding: var(--space-2) var(--space-8) var(--space-2) var(--space-3);
+  font-size: var(--text-body);
+  background-color: var(--color-crema);
+  border: 1px solid var(--color-cafe);
+  border-radius: var(--radius-md);
+}
+
+.location-filters__control svg {
+  position: absolute;
+  inset: 50% var(--space-3) auto auto;
+  width: 1rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.location-filters__groups {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .location-filters__selects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .location-filters {
+    padding: clamp(0.875rem, 1.5vw, 1.5rem);
+    border: 1px solid var(--color-cafe);
+    outline: 1px dashed var(--color-linea);
+    outline-offset: -5px;
+  }
+
+  .location-filters__title {
+    max-width: 12ch;
+    margin-bottom: var(--space-6);
+  }
+
+  .location-filters__selects {
+    display: none;
+  }
+
+  .location-filters__groups {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .location-filters__group {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .location-filters__group legend {
+    width: 100%;
+    margin-bottom: var(--space-2);
+    padding: var(--space-3) 0 0;
+    border-top: 1px solid var(--color-linea);
+    font-size: var(--text-label);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .location-filters__option {
+    position: relative;
+  }
+
+  .location-filters__option input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .location-filters__choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--button-height);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    transition: background-color var(--dur-in) var(--ease-out);
+  }
+
+  .location-filters__choice svg {
+    flex: 0 0 1rem;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* País: el fondo y el texto cambian juntos, sin fundido, para que el texto
+     nunca quede a medio camino entre dos colores */
+  .location-filters__choice--country {
+    transition: none;
+    color: var(--color-cafe);
+    background-color: var(--color-crema);
+    border-color: var(--color-linea);
+  }
+
+  .location-filters__stamp {
+    display: grid;
+    place-items: center;
+    flex: 0 0 1.75rem;
+    min-height: 1.25rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-sm);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+  }
+
+  .location-filters__chevron {
+    margin-left: auto;
+  }
+
+  .location-filters__option:hover .location-filters__choice,
+  .location-filters__option input:checked + .location-filters__choice--region {
+    background-color: var(--color-superficie);
+  }
+
+  .location-filters__option input:checked + .location-filters__choice--region {
+    color: var(--color-rojo);
+  }
+
+  .location-filters__option input:checked + .location-filters__choice--country {
+    color: var(--color-crema);
+    background-color: var(--color-rojo);
+    border-color: var(--color-rojo);
+  }
+
+  .location-filters__option input:focus-visible + .location-filters__choice {
+    outline: 3px solid var(--color-foco);
+    outline-offset: 1px;
+  }
+
+  .location-filters__illustration {
+    justify-self: center;
+    width: min(55%, 7rem);
+  }
+}
+
+/* Colores forzados (alto contraste de Windows): la opción elegida se marca
+   también con un borde y subrayado, no solo con el color */
+@media (min-width: 1024px) and (forced-colors: active) {
+  .location-filters__option input:checked + .location-filters__choice {
+    border: 2px solid CanvasText;
+    text-decoration: underline;
+  }
+}

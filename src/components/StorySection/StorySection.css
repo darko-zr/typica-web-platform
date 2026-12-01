@@ -1,0 +1,59 @@
+.story {
+  padding-block: var(--section-space);
+  background-color: var(--color-crema);
+}
+
+/* Recibe el foco al llegar desde el menú; no necesita contorno propio */
+.story:focus {
+  outline: none;
+}
+
+.story__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 42rem;
+  text-align: center;
+}
+
+/* Mascota sobre un sol amarillo sólido, guiño retro ochentero */
+/* Mismo formato 3:2 que perro.png, para mostrarlo completo sin recortes */
+.story__mascot-wrap {
+  position: relative;
+  width: clamp(16rem, 72vw, 24rem);
+  aspect-ratio: 3 / 2;
+  margin-bottom: var(--space-6);
+}
+
+.story__mascot-wrap::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 3%;
+  height: 86%;
+  aspect-ratio: 1;
+  background-color: var(--color-amarillo);
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.story__mascot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.story__title {
+  margin-bottom: var(--space-4);
+}
+
+/* Unas dos o tres líneas en escritorio */
+.story__intro {
+  max-width: 32rem;
+  margin-bottom: var(--space-8);
+  font-size: var(--text-lead);
+  color: var(--color-texto-suave);
+}
+
+/* El botón "Leer más" usa la clase compartida .cta-button (global.css). */

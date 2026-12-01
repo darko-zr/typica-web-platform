@@ -1,0 +1,125 @@
+.locations-page {
+  background-color: var(--color-crema);
+}
+
+.locations-page__banner .page-banner__panel {
+  min-height: clamp(12rem, 9.5rem + 3.5vw, 15rem);
+}
+
+.locations-page__directory {
+  --container-max: 91rem;
+
+  min-height: 20rem;
+  padding-block: var(--space-6) var(--space-12);
+}
+
+.locations-page__directory:focus {
+  outline: none;
+}
+
+.locations-page__layout,
+.locations-page__results {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.locations-page__place {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 4.5rem;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-linea);
+}
+
+.locations-page__heading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.locations-page__heading h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.locations-page__pin {
+  flex: 0 0 auto;
+  width: clamp(1.5rem, 3.3vw, 2.5rem);
+  height: auto;
+  margin-top: 0.1em;
+  color: var(--color-rojo);
+}
+
+.locations-page__summary {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-secondary);
+  color: var(--color-texto-suave);
+}
+
+.locations-page__postcard {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .locations-page__postcard {
+    display: block;
+    flex: 0 0 clamp(7rem, 13vw, 11rem);
+    height: 4.25rem;
+    padding: 3px;
+    overflow: hidden;
+    border: 1px solid var(--color-linea);
+    transform: rotate(2deg);
+  }
+
+  .locations-page__postcard img {
+    filter: sepia(0.8) saturate(0.65);
+  }
+}
+
+@media (min-width: 1024px) {
+  .locations-page__banner .page-banner__title {
+    position: relative;
+    display: inline-block;
+    max-width: calc(100% - 7rem);
+  }
+
+  .locations-page__banner .page-banner__title::before,
+  .locations-page__banner .page-banner__title::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 2.25rem;
+    height: 2.75rem;
+    background-color: color-mix(in srgb, var(--color-amarillo) 65%, var(--color-crema));
+    clip-path: polygon(
+      10% 0, 76% 32%, 67% 35%, 0 8%, 10% 0,
+      0 41%, 72% 53%, 73% 60%, 0 49%, 0 41%,
+      16% 92%, 75% 73%, 80% 78%, 20% 100%, 16% 92%,
+      0 41%, 10% 0
+    );
+  }
+
+  .locations-page__banner .page-banner__title::before {
+    right: calc(100% + var(--space-3));
+    transform: translateY(-50%);
+  }
+
+  .locations-page__banner .page-banner__title::after {
+    left: calc(100% + var(--space-3));
+    transform: translateY(-50%) scaleX(-1);
+  }
+
+  .locations-page__directory {
+    padding-block: var(--space-8) var(--space-16);
+  }
+
+  .locations-page__layout {
+    grid-template-columns: minmax(0, 24%) minmax(0, 1fr);
+    column-gap: clamp(1.5rem, 2.4vw, 2.5rem);
+  }
+}

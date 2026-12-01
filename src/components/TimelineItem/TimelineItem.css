@@ -1,0 +1,139 @@
+/*
+ * Hito de la línea de tiempo: [ riel con línea y punto ][ año, título y texto ].
+ *
+ * Coreografía al entrar en pantalla (una vez):
+ *   0 ms     el tramo de línea se dibuja hacia abajo (500 ms)        causa
+ *   100 ms   año: aparece y sube 16 px (600 ms)                      protagonista
+ *   220 ms   título y texto, juntos: aparecen y suben 8 px (500 ms)  apoyo
+ *   380 ms   el punto crece al llegar la línea (240 ms)              efecto
+ * El contenedor no se anima (una sola entrada). Con movimiento reducido no hay
+ * estado oculto: todo se ve desde el inicio.
+ */
+.timeline-item {
+  --rail: 2.5rem;
+  --gap-after: var(--space-12);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  column-gap: var(--space-4);
+  padding-bottom: var(--gap-after);
+}
+
+@media (min-width: 768px) {
+  .timeline-item {
+    --rail: 3rem;
+    --gap-after: var(--space-16);
+
+    column-gap: var(--space-6);
+  }
+}
+
+.timeline-item--last {
+  padding-bottom: 0;
+}
+
+/* El riel ocupa su columna; la línea y el punto se posicionan respecto al hito
+   completo, así el tramo llega exactamente al punto del hito siguiente. */
+.timeline-item__rail {
+  min-height: 1px;
+}
+
+/* Tramo rojo que une este hito con el siguiente */
+.timeline-item__segment {
+  position: absolute;
+  top: 1.4rem;
+  bottom: -1.4rem;
+  left: calc(var(--rail) / 2);
+  width: 3px;
+  margin-left: -1.5px;
+  background-color: var(--color-rojo);
+  transform-origin: top center;
+}
+
+.timeline-item--last .timeline-item__segment {
+  display: none;
+}
+
+/* Punto amarillo con aro café */
+.timeline-item__dot {
+  position: absolute;
+  top: 0.9rem;
+  left: calc(var(--rail) / 2);
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-left: -0.5625rem;
+  background-color: var(--color-amarillo);
+  border: 3px solid var(--color-cafe);
+  border-radius: 50%;
+}
+
+.timeline-item__heading {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
+}
+
+.timeline-item__year {
+  font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-rojo);
+}
+
+.timeline-item__title {
+  font-size: var(--text-h3);
+  line-height: 1.2;
+}
+
+.timeline-item__text {
+  max-width: 34rem;
+  margin: 0;
+  font-size: var(--text-body);
+  color: var(--color-texto-suave);
+}
+
+/* ---------- Revelado al hacer scroll (solo si se admite movimiento) ---------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .timeline-item__segment {
+    transform: scaleY(0);
+    transition: transform 500ms var(--ease-enter);
+  }
+
+  .timeline-item__dot {
+    transform: scale(0.6);
+    transition: transform 240ms var(--ease-enter) 380ms;
+  }
+
+  .timeline-item__year,
+  .timeline-item__title,
+  .timeline-item__text {
+    display: block;
+    opacity: 0;
+  }
+
+  .timeline-item__year {
+    transform: translateY(16px);
+    transition:
+      opacity 600ms var(--ease-enter) 100ms,
+      transform 600ms var(--ease-enter) 100ms;
+  }
+
+  .timeline-item__title,
+  .timeline-item__text {
+    transform: translateY(8px);
+    transition:
+      opacity 500ms var(--ease-enter) 220ms,
+      transform 500ms var(--ease-enter) 220ms;
+  }
+
+  .timeline-item--visible .timeline-item__segment,
+  .timeline-item--visible .timeline-item__dot,
+  .timeline-item--visible .timeline-item__year,
+  .timeline-item--visible .timeline-item__title,
+  .timeline-item--visible .timeline-item__text {
+    opacity: 1;
+    transform: none;
+  }
+}

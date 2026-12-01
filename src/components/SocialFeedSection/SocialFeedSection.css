@@ -1,0 +1,65 @@
+/*
+ * "Más allá de la taza": encabezado centrado como el resto del inicio y dos
+ * recuadros (Instagram y TikTok) con su franja de color. Están vacíos hasta que
+ * se defina su contenido, así que son bajos para no dejar grandes huecos.
+ */
+.social-feed {
+  background-color: var(--color-crema);
+}
+
+.social-feed__header {
+  max-width: 42rem;
+  margin: 0 auto var(--space-8);
+  text-align: center;
+}
+
+.social-feed__title {
+  margin-bottom: var(--space-4);
+}
+
+.social-feed__subtitle {
+  margin: 0;
+  font-size: var(--text-lead);
+  color: var(--color-texto-suave);
+}
+
+.social-feed__profiles {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.social-feed__profile {
+  --profile-band: var(--color-rojo);
+
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radius-sm);
+}
+
+.social-feed__profile--tiktok {
+  --profile-band: var(--color-naranja);
+}
+
+.social-feed__profile-header {
+  height: 0.75rem;
+  background-color: var(--profile-band);
+}
+
+.social-feed__profile-content {
+  min-height: 10rem;
+}
+
+@media (min-width: 768px) {
+  .social-feed__profiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .social-feed__profile-content {
+    min-height: 14rem;
+  }
+}

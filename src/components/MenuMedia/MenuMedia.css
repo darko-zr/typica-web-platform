@@ -1,0 +1,59 @@
+.menu-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.menu-media--image {
+  object-fit: cover;
+}
+
+/* Fotografía circular de producto: siempre 1:1 */
+.menu-media--circle {
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* Marcador provisional mientras no hay fotografía */
+.menu-media--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-crema);
+}
+
+.menu-media__icon {
+  width: 38%;
+  height: auto;
+  max-width: 8rem;
+  aspect-ratio: 1;
+}
+
+.menu-media--cafe {
+  background-color: var(--color-cafe);
+}
+
+.menu-media--rojo {
+  background-color: var(--color-rojo);
+}
+
+.menu-media--naranja {
+  background-color: var(--color-naranja);
+}
+
+.menu-media--amarillo {
+  color: var(--color-cafe);
+  background-color: var(--color-amarillo);
+}
+
+/* Variante clara para las fotos de producto: discreta sobre el fondo crema */
+.menu-media--subtle {
+  color: var(--color-cafe);
+  background-color: color-mix(in srgb, var(--color-cafe) 10%, var(--color-crema));
+}
+
+.menu-media--subtle .menu-media__icon {
+  width: 46%;
+}

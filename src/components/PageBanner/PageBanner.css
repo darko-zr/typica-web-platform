@@ -1,0 +1,47 @@
+.page-banner__panel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: clamp(12rem, 8.5rem + 7vw, 18rem);
+  overflow: hidden;
+  text-align: center;
+  background-color: var(--color-cafe);
+}
+
+.page-banner__media,
+.page-banner__panel::after {
+  position: absolute;
+  inset: 0;
+}
+
+.page-banner__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.page-banner__panel::after {
+  content: '';
+  background-color: var(--color-cafe);
+  opacity: var(--page-banner-overlay, 0.72);
+}
+
+.page-banner__content {
+  position: relative;
+  z-index: 1;
+  padding-block: clamp(1.75rem, 1.25rem + 2vw, 3rem);
+}
+
+.page-banner__title {
+  margin: 0;
+  color: var(--color-crema);
+  overflow-wrap: anywhere;
+}
+
+.page-banner__subtitle {
+  max-width: 36rem;
+  margin: var(--space-3) auto 0;
+  font-weight: 500;
+  color: var(--color-crema);
+}

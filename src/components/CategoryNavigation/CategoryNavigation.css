@@ -1,0 +1,82 @@
+/*
+ * Botones tipo píldora para cambiar de categoría. Fondo crema con borde café
+ * discreto; la categoría activa, en café con texto crema.
+ * Siempre en filas que se reparten el ancho (centradas): en escritorio ancho
+ * caben las ocho en una fila; en pantallas más estrechas bajan a la siguiente.
+ */
+.category-nav {
+  min-width: 0;
+}
+
+.category-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-nav__item {
+  max-width: 100%;
+}
+
+.category-nav__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: var(--button-height);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-secondary);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  color: var(--color-cafe);
+  background-color: var(--color-crema);
+  border: 1px solid color-mix(in srgb, var(--color-cafe) 40%, var(--color-crema));
+  border-radius: var(--radius-pill);
+  transition:
+    background-color var(--dur-out) var(--ease-out),
+    border-color var(--dur-out) var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.category-nav__link:hover {
+  background-color: var(--color-superficie);
+  border-color: var(--color-cafe);
+  transition-duration: var(--dur-in), var(--dur-in), 160ms;
+}
+
+/* Al pulsar, el botón se hunde apenas: confirma el toque */
+.category-nav__link:active {
+  transform: scale(0.97);
+}
+
+/* Activa: el fondo y el texto cambian juntos, sin fundido, para que el texto
+   nunca quede a medio camino entre dos colores */
+.category-nav__link[aria-current='page'] {
+  color: var(--color-crema);
+  background-color: var(--color-cafe);
+  border-color: var(--color-cafe);
+  transition: transform 160ms var(--ease-out);
+}
+
+/* Escritorio: relleno algo más ajustado para que las ocho quepan en una fila
+   cuando el contenedor llega a su ancho máximo (desde unos 1200 px) */
+@media (min-width: 1024px) {
+  .category-nav__link {
+    padding-inline: 0.875rem;
+  }
+}
+
+/* Colores forzados (alto contraste de Windows): la activa no puede depender del
+   color, así que se marca también con un borde más grueso y subrayado */
+@media (forced-colors: active) {
+  .category-nav__link[aria-current='page'] {
+    border-width: 3px;
+    text-decoration: underline;
+  }
+}

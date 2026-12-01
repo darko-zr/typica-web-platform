@@ -1,0 +1,98 @@
+.hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: calc(100vh - var(--mobile-header-height));
+  height: calc(100svh - var(--mobile-header-height));
+  min-height: 22rem;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--color-cafe);
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 32rem;
+  }
+}
+
+/* Velo café plano para que el logotipo blanco se lea sobre cualquier fotograma */
+.hero__overlay {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-velo);
+}
+
+.hero__title {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding-inline: var(--container-padding);
+}
+
+.hero__logo {
+  width: min(78vw, 22rem);
+}
+
+@media (min-width: 768px) {
+  .hero__logo {
+    width: min(60vw, 32rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero__logo {
+    width: min(50vw, 40rem);
+  }
+}
+
+.hero__scroll {
+  position: absolute;
+  bottom: var(--space-6);
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+}
+
+/*
+ * Entrada de la portada (una sola vez, al cargar):
+ *   1. el velo café empieza algo más oscuro y se aclara, como si la sala se iluminara;
+ *   2. el logotipo sube 12 px y aparece con un leve ajuste de escala;
+ *   3. la flecha de desplazamiento sube a su sitio (sin ocultarse: siempre se puede enfocar).
+ * Con movimiento reducido no hay animación: todo está visible desde el inicio.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__overlay {
+    animation: hero-veil 1200ms var(--ease-enter) both;
+  }
+
+  .hero__logo {
+    animation: hero-logo 900ms var(--ease-enter) 150ms both;
+  }
+
+  .hero__scroll {
+    animation: hero-scroll 600ms var(--ease-enter) 300ms backwards;
+  }
+}
+
+@keyframes hero-veil {
+  from {
+    background-color: color-mix(in srgb, var(--color-cafe) 75%, transparent);
+  }
+}
+
+@keyframes hero-logo {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+/* La flecha ya está centrada con translateX(-50%): la animación lo conserva */
+@keyframes hero-scroll {
+  from {
+    transform: translate(-50%, 6px);
+  }
+}

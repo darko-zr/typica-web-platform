@@ -1,0 +1,166 @@
+/*
+ * Tarjeta de producto. Móvil: foto circular a la izquierda y texto a la
+ * derecha (ocupa poco alto). Desde 600 px: tarjeta vertical con la foto arriba.
+ * El precio y el botón quedan siempre al pie, alineados entre tarjetas.
+ */
+.product-card {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-areas:
+    'photo body'
+    'footer footer';
+  gap: var(--space-3) var(--space-4);
+  height: 100%;
+  padding: var(--space-4);
+  background-color: var(--color-blanco-calido);
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radius-md);
+  transition: border-color var(--dur-out) var(--ease-out);
+}
+
+.product-card__photo {
+  grid-area: photo;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.product-card__photo .menu-media {
+  transition: transform var(--dur-image-out) var(--ease-out);
+}
+
+.product-card__body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.product-card__name {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.product-card__description {
+  margin: 0;
+  font-size: var(--text-secondary);
+  line-height: 1.5;
+  color: var(--color-texto-suave);
+  overflow-wrap: anywhere;
+}
+
+/* Etiquetas de estado: agotado, de temporada, demostración */
+.product-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-card__tag {
+  padding: 0 var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-cafe);
+  border: 1px dashed var(--color-cafe);
+  border-radius: var(--radius-sm);
+}
+
+.product-card__tag--sold-out {
+  color: var(--color-crema);
+  background-color: var(--color-rojo);
+  border: 1px solid var(--color-rojo);
+}
+
+.product-card__tag--seasonal {
+  background-color: var(--color-amarillo);
+  border: 1px solid var(--color-amarillo);
+}
+
+/* Pie: precio a la izquierda, botón a la derecha */
+.product-card__footer {
+  grid-area: footer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--color-linea);
+}
+
+.product-card__price {
+  margin: 0;
+  font-family: var(--font-titulos);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--color-rojo);
+}
+
+.product-card__price--pending {
+  font-family: var(--font-texto);
+  font-size: var(--text-label);
+  white-space: normal;
+  color: var(--color-cafe);
+}
+
+/* Agotado: sigue visible, atenuado y con el precio tachado (sin perder contraste) */
+.product-card--sold-out .product-card__photo {
+  opacity: 0.55;
+}
+
+.product-card--sold-out .product-card__price {
+  color: var(--color-cafe);
+  text-decoration: line-through;
+}
+
+/* Desde 600 px: tarjeta vertical */
+@media (min-width: 600px) {
+  .product-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      'photo'
+      'body'
+      'footer';
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-4) var(--space-4);
+    text-align: center;
+  }
+
+  .product-card__photo {
+    justify-self: center;
+    width: 8.5rem;
+  }
+
+  .product-card__body {
+    align-items: center;
+  }
+
+  .product-card__tags {
+    justify-content: center;
+  }
+}
+
+/* Con mouse: el borde se oscurece y la foto se acerca apenas dentro de su círculo.
+   Sin movimiento de la tarjeta: no es un enlace. */
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover {
+    border-color: color-mix(in srgb, var(--color-cafe) 45%, var(--color-crema));
+    transition-duration: var(--dur-in);
+  }
+
+  .product-card:hover .product-card__photo .menu-media--image {
+    transform: scale(1.04);
+    transition-duration: var(--dur-image-in);
+  }
+}

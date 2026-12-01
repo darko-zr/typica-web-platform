@@ -1,0 +1,10 @@
+.category-banner .menu-media--placeholder {
+  justify-content: flex-end;
+  padding-right: 8%;
+}
+
+.category-banner .menu-media__icon {
+  width: auto;
+  height: 75%;
+  max-width: none;
+}

@@ -1,0 +1,38 @@
+/*
+ * Una columna solo por debajo de 340 px (pantallas de 320 px o con zoom),
+ * dos columnas en móvil y tablet, y cuatro (2 filas × 4) desde 960 px.
+ * Ocho categorías se reparten siempre en filas completas.
+ */
+.category-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 340px) {
+  .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .category-grid {
+    gap: var(--space-4);
+  }
+}
+
+@media (min-width: 960px) {
+  .category-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+@media (min-width: 1200px) {
+  .category-grid {
+    gap: var(--space-6);
+  }
+}

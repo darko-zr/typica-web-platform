@@ -1,0 +1,45 @@
+/*
+ * Flex con salto de línea y filas centradas: la última fila incompleta
+ * (por ejemplo, 3 de 4) queda centrada y equilibrada, y cada tarjeta mantiene
+ * el mismo ancho. Funciona con cualquier cantidad de ciudades.
+ */
+.city-grid {
+  --city-columns: 1;
+  --city-gap: var(--space-6);
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8) var(--city-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.city-grid__item {
+  flex: 0 0 calc((100% - (var(--city-columns) - 1) * var(--city-gap)) / var(--city-columns));
+  min-width: 0;
+}
+
+@media (min-width: 340px) {
+  .city-grid {
+    --city-columns: 2;
+    --city-gap: var(--space-4);
+  }
+}
+
+@media (min-width: 768px) {
+  .city-grid {
+    --city-columns: 3;
+    --city-gap: var(--space-6);
+  }
+}
+
+@media (min-width: 1024px) {
+  .city-grid {
+    --city-columns: 4;
+    --city-gap: var(--space-8);
+
+    row-gap: var(--space-12);
+  }
+}

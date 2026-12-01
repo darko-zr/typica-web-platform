@@ -1,0 +1,74 @@
+.city-selector {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.city-selector__title {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-rojo);
+}
+
+/* Fila desplazable: el padding deja ver el contorno de foco */
+.city-selector__list {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-1);
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-cafe) transparent;
+  overscroll-behavior-x: contain;
+}
+
+.city-selector__item {
+  flex-shrink: 0;
+}
+
+.city-selector__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--color-cafe);
+  border: 2px solid var(--color-cafe);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--dur-out) var(--ease-out),
+    color var(--dur-out) var(--ease-out),
+    border-color var(--dur-out) var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.city-selector__link:hover {
+  color: var(--color-rojo);
+  border-color: var(--color-rojo);
+  transition-duration: var(--dur-in), var(--dur-in), var(--dur-in), 160ms;
+}
+
+/* Al pulsar, el filtro se hunde apenas: confirma el toque */
+.city-selector__link:active {
+  transform: scale(0.97);
+}
+
+.city-selector__link[aria-current='page'] {
+  color: var(--color-cafe);
+  background-color: var(--color-amarillo);
+  border-color: var(--color-cafe);
+  box-shadow: 3px 3px 0 var(--color-cafe);
+}
+
+/* En pantallas anchas caben todas: sin desplazamiento */
+@media (min-width: 1024px) {
+  .city-selector__list {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
